@@ -1,0 +1,29 @@
+# Audio identity — Subdued atmospheric tension
+
+**Status:** design baseline established; no tracks or sounds selected, composed, licensed or auditioned for this game.
+
+The sound should make the architecture feel inhabited by distance, scale and tension, without constantly demanding attention. Lo-fi here means warm, softened timbre and restrained arrangement, **not** an artificial static loop, vinyl crackle, harsh drones or repetitive beeps.
+
+## Music and ambience
+
+| State | Musical purpose | Direction |
+|---|---|---|
+| Title | Foreboding anticipation | Slow, sparse minor/modal phrases, low pitched textures, distant piano or soft keys, unresolved harmony |
+| Traversal | Contemplative momentum | Warm ambient harmonic movement, occasional motifs, minimal or absent percussion |
+| Architectural threshold | Emphasize a new space | Brief harmonic shift or subtle spatial cue; no loud musical interruption |
+| Pause | Preserve continuity | Continue softly or gently reduce level, never restart for each tab |
+| Exit | Quiet closure | Short restrained resolution, not a triumphant fanfare |
+
+Initial musical study range 55–75 BPM or unmetered ambient. Use long-form variation and silence; audition at least a few minutes before claiming non-fatiguing music. Keep music largely non-diegetic, environmental ambience spatial and localized. No constant broadband noise or arbitrary short loop. No requirement to reuse Compute Economy music.
+
+## Effects
+
+First slice needs soft footsteps (material-dependent only if necessary), jump, landing, fall/reset, exit and sparse menu confirmation. Clear transient timing and restrained dynamics matter more than quantity. Avoid a sound on every visual frame or automatic repeat. Footsteps/landing should feel like contact with architecture; avoid overly cartoonish clicks. Environmental sounds may include isolated distant mechanical resonance, air movement or soft electrical hum only if musically/sonically unobtrusive; silence is valid.
+
+## Playback and rights
+
+Separate music, ambience and effects gain/mute, with safe defaults and graceful missing-device behavior. Offline local files, no streaming dependency. Avoid abrupt loop seams and restart on pause. Verify playback, no clipping, transitions, and cleanup. Actual listening on headphones/speakers determines quality, not waveform metrics. Start with a small candidate set of original or clearly redistributable assets. Record exact author, source, license, version, hashes and changes. Do not bundle unresolved rights, scraped game audio or paid packs without approval. Store candidates separately from accepted assets.
+
+## Review gate
+
+At the first playable-room review, present a real title/traversal music candidate (or explicitly report absence), selected effects and volume controls. Ask only whether mood, repetition, interaction feedback and silence feel right. No production soundtrack acceptance until listened to. Replace rejected assets rather than adding more layers.

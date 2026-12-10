@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+<title id="title">Threshold study: original geometric platformer mood</title>
+<desc id="desc">A tiny pale figure stands before a deep blue architectural chasm, a series of vertical fins and a distant light-filled aperture.</desc>
+<defs>
+  <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#22394b"/><stop offset="1" stop-color="#68859a"/></linearGradient>
+  <linearGradient id="shaft" x2="0" y2="1"><stop stop-color="#a6bbc9" stop-opacity=".58"/><stop offset="1" stop-color="#68859a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="face" x2="1" y2="0"><stop stop-color="#13212e"/><stop offset="1" stop-color="#22394b"/></linearGradient>
+</defs>
+<rect width="960" height="540" fill="#13212e"/>
+<rect x="180" y="0" width="620" height="435" fill="url(#mist)"/>
+<path d="M180 0H360V412H180Z M550 0H630V390H550Z M730 0H800V415H730Z" fill="#37546b" opacity=".8"/>
+<path d="M367 0H540L671 430H242Z" fill="url(#shaft)" opacity=".6"/>
+<path d="M0 0H220V345H155V465H0Z M960 0H795V270H850V465H960Z" fill="#080f18"/>
+<path d="M220 0H264V343H220Z M795 0H752V268H795Z" fill="url(#face)"/>
+<path d="M292 48H325V320H292Z M355 30H373V300H355Z M650 38H680V315H650Z M704 65H722V325H704Z" fill="#22394b"/>
+<path d="M0 376H295V540H0Z M401 430H532V540H401Z M655 344H960V540H655Z" fill="#080f18"/>
+<path d="M0 376H295V392H0Z M401 430H532V447H401Z M655 344H960V361H655Z" fill="#22394b"/>
+<path d="M0 376H295 M401 430H532 M655 344H960" stroke="#68859a" stroke-width="2" opacity=".8"/>
+<path d="M220 392V540 M253 392V540 M701 361V540 M735 361V540" stroke="#13212e" stroke-width="8"/>
+<path d="M870 344V257H912V344" fill="#13212e" stroke="#37546b" stroke-width="3"/>
+<path d="M880 338V270H902V338" fill="#78d6e5" opacity=".16"/>
+<path d="M881 337V271H902" fill="none" stroke="#78d6e5" stroke-width="2"/>
+<g transform="translate(246 376)" fill="#a6bbc9"><path d="M-5 -26H5L8 -17L5 -10H-5L-8 -17Z"/><path d="M-6 -10H6L9 -2H3L1 -7L-2 -2H-8Z"/><rect x="1" y="-22" width="4" height="2" fill="#78d6e5"/></g>
+<rect x="30" y="26" width="4" height="18" fill="#78d6e5"/>
+<text x="43" y="39" font-family="sans-serif" font-size="10" letter-spacing="3" fill="#a6bbc9">THRESHOLD / STUDY 01</text>
+<text x="30" y="514" font-family="sans-serif" font-size="10" letter-spacing="2" fill="#68859a">ORIGINAL COMPOSITION · NOT GAMEPLAY</text>
+</svg>

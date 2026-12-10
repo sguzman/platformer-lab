@@ -1,0 +1,8 @@
+[package]
+name = "platformer-lab"
+version = "0.1.0"
+edition = "2024"
+license-file = "LICENSE"
+description = "Minimal platformer movement and atmosphere laboratory"
+
+[dependencies]

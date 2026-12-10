@@ -1,0 +1,21 @@
+# Campaigns
+
+Development is deliberately bounded. Each gate is a deliverable, not a reason to add features.
+
+| ID | Campaign | Acceptance gate | Status |
+|---|---|---|---|
+| P00 | Bootstrap and identity | Exact PCL, charter, identity docs, original visual study, minimal Rust crate and CI | Implemented; CI pending |
+| P01 | Movement room | Lightweight native renderer chosen with evidence; fixed-step movement, jump, landing, simple solid platforms, reset/exit; deterministic regression tests; one native room | Next |
+| P02 | Visual room | Original composition, layered depth, restrained light, readable player/collision edges, actual captures and camera behavior | Pending |
+| P03 | Audio room | Small licensed/original music and effects shortlist, playable candidates, independent audio levels, transitions and listening evidence | Pending |
+| P04 | Polished first slice | Real title/pause/settings, clear controls, keyboard/controller target, native Linux QA, one consolidated owner playtest | Pending |
+
+P01–P03 may share the same room. P02/P03 can iterate without new mechanics. P04 is the first stop gate: only after owner feedback decide whether to add a second room or stop. No release plan or commercial name is implied.
+
+### P01 constraints
+
+Start with the supplied small headless movement experiment. Measure and tune movement feel through a single native room. Candidate renderer selection should weigh build simplicity, GPU acceleration, input/audio support, native Linux/Wayland/X11 reliability, and maintainability. Do not build multiple engines or launch a benchmark campaign. Keep collisions deterministic and test floor, wall, jump, landing, fall/reset, exit. No slopes, complex moving platforms, wall jump, dash, double jump or enemies until a concrete playtest motivates them.
+
+### Definition of done
+
+For any gate: code/docs committed, actual checks recorded, remaining uncertainty and next action explicit. Aesthetic approval is human, never inferred from passing tests. At P04 the owner gets one runnable command and a short review, not a series of benchmark chores.
