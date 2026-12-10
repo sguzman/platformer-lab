@@ -2,15 +2,15 @@
 
 ## Owner-approved direction
 
-A simpler platformer experiment, preserving the slick Technical Modernism of earlier game work but replacing complex management systems with immediately understandable physical play. Geometric industrial/modernist environments, profound moody atmosphere, and restrained ambient/lo-fi audio. The source of inspiration was the top-right blue-toned architectural platformer panel in a web-image moodboard; exact identity is unresolved. Inspiration is aesthetic, not an instruction to replicate its scene or assets.
+A simpler platformer experiment, preserving the slick Technical Modernism of earlier game work but replacing complex management systems with immediately understandable physical play. Geometric modernist composition, immense and oppressive landscape scale, profoundly moody layered atmosphere, and restrained droning ambient/lo-fi audio. No specific landscape type is selected. The source of inspiration was the top-right blue-toned architectural platformer panel in a web-image moodboard; exact identity is unresolved. Inspiration is aesthetic, not an instruction to replicate its scene or assets.
 
-Platformer Lab is a working repository name. Final product name, setting, narrative and release model are undecided.
+Platformer Lab is a working repository name. Final product name and release model are undecided. **Story, setting and landscape type are intentionally unfinished and reserved for the owner.** See [narrative reservation](NARRATIVE_STATUS.md). Do not invent canon or block the playable slice on it.
 
 ## Design pillars
 
 1. **Readable movement.** Run, jump, land. The player understands the objective and receives immediate physical feedback.
-2. **Geometry as atmosphere.** Massive simple forms, negative space, architectural repetition, depth and a tiny moving figure.
-3. **Quiet tension.** Sparse light and deliberately composed sound, not horror, constant noise or visual clutter.
+2. **Landscape as atmosphere.** A tiny moving figure near the bottom of a frame dominated by looming masses, layered depth and vast negative space. Natural, architectural or abstract test forms are interchangeable and non-canonical.
+3. **Oppressive quiet.** Sparse light and sustained tonal pressure, haunting scale without harsh horror effects, constant noise or visual clutter.
 4. **Small complete increments.** A beautiful single playable room before adding another. Each proposed mechanic must have a concrete reason to exist.
 
 ## First playable slice

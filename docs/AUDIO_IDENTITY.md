@@ -1,16 +1,16 @@
-# Audio identity — Subdued atmospheric tension
+# Audio identity — Droning atmospheric pressure
 
 **Status:** design baseline established; no tracks or sounds selected, composed, licensed or auditioned for this game.
 
-The sound should make the architecture feel inhabited by distance, scale and tension, without constantly demanding attention. Lo-fi here means warm, softened timbre and restrained arrangement, **not** an artificial static loop, vinyl crackle, harsh drones or repetitive beeps.
+The sound should make the immense landscape feel as though it is looming and humming around the player: sustained, pitched drones, slow harmonic movement, low-register pressure and occasional distant melodic fragments. Oppressive, haunting and beautiful without harshness or constant fatigue. Lo-fi means softened timbre and restrained arrangement, not artificial static, vinyl crackle, arbitrary noise loops or repetitive beeps. No sound may establish a canonical location, event or cause; all initial sound studies are non-canonical and replaceable.
 
 ## Music and ambience
 
 | State | Musical purpose | Direction |
 |---|---|---|
 | Title | Foreboding anticipation | Slow, sparse minor/modal phrases, low pitched textures, distant piano or soft keys, unresolved harmony |
-| Traversal | Contemplative momentum | Warm ambient harmonic movement, occasional motifs, minimal or absent percussion |
-| Architectural threshold | Emphasize a new space | Brief harmonic shift or subtle spatial cue; no loud musical interruption |
+| Traversal | Oppressive scale and contemplative momentum | Evolving pitched drones, low sustained textures, isolated melodic fragments, minimal or absent percussion |
+| Spatial threshold | Emphasize a new space | Brief harmonic shift or subtle spatial cue; no loud musical interruption |
 | Pause | Preserve continuity | Continue softly or gently reduce level, never restart for each tab |
 | Exit | Quiet closure | Short restrained resolution, not a triumphant fanfare |
 
@@ -18,7 +18,7 @@ Initial musical study range 55–75 BPM or unmetered ambient. Use long-form vari
 
 ## Effects
 
-First slice needs soft footsteps (material-dependent only if necessary), jump, landing, fall/reset, exit and sparse menu confirmation. Clear transient timing and restrained dynamics matter more than quantity. Avoid a sound on every visual frame or automatic repeat. Footsteps/landing should feel like contact with architecture; avoid overly cartoonish clicks. Environmental sounds may include isolated distant mechanical resonance, air movement or soft electrical hum only if musically/sonically unobtrusive; silence is valid.
+First slice needs soft footsteps (material-dependent only if necessary), jump, landing, fall/reset, exit and sparse menu confirmation. Clear transient timing and restrained dynamics matter more than quantity. Avoid a sound on every visual frame or automatic repeat. Footsteps/landing should feel like contact with a surface; avoid overly cartoonish clicks. Environmental sound studies may include distant resonance, air movement or tonal hum only if unobtrusive; none is evidence of an in-world machine, location or event. Silence is valid. Keep bass controlled and avoid extreme volume, sustained harsh tones and unnecessary infrasonic content.
 
 ## Playback and rights
 

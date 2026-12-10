@@ -1,14 +1,14 @@
-# Visual identity — Quiet Monumentalism
+# Visual identity — Oppressive Monumentalism
 
 **Status:** baseline design direction established from owner request. Concrete palette and motif choices are proposed defaults to evaluate in the first playable room, not an assertion of final visual acceptance.
 
 ## Emotional target
 
-A small presence moving through enormous, silent, engineered spaces. Beautiful rather than grimy; lonely rather than overtly terrifying. Cold, carefully controlled, contemplative and slightly ominous. Think contemporary architectural minimalism with cinematic atmospheric perspective, not a neon cyberpunk city or a business dashboard.
+A tiny presence moving beneath a vast, looming landscape that dominates the frame and haunts the player through scale. Beautiful, oppressive, lonely and contemplative rather than overtly terrifying. Retain sleek modernist geometry, cinematic atmospheric perspective and restrained light. Cities, rugged mountains, ruins and other forms are possible visual studies, not a world or biome decision. The cause, age, purpose and identity of the landscape are unknown and must remain so. See [narrative reservation](NARRATIVE_STATUS.md).
 
 ![Original threshold study](visual/threshold-study.svg)
 
-The study is original vector art. It is not a gameplay capture and is not a reconstruction of the inspiration image.
+The earlier study is original vector art, not gameplay or a reconstruction of the inspiration image. It is a non-canonical interior composition and does not establish the landscape type. The next visual study should test the landscape-dominated framing below.
 
 ## Color system
 
@@ -27,15 +27,15 @@ Colors are semantic, not a requirement to use all eight at once. Most of the sce
 
 ## Shape grammar
 
-- Rectilinear concrete-like masses, stepped volumes, deeply recessed vertical slots, narrow service galleries and long horizontal planes. Use a distinct motif: offset structural fins and recessed light seams, not the skyline, objects or exact arrangement in the reference.
-- Large forms first, small detail second. Use solid mass and void rather than endless tiny props or noisy textures. One major architectural gesture per room; let silence and empty space carry mood.
-- Materials: satin graphite, cool concrete, brushed metal, soft volumetric haze. No gratuitous grunge, chromatic aberration, scanlines or heavy bloom.
-- Depth: three to four discrete visual planes (near occlusion, playable layer, structural midground, distant haze). Parallax is subtle and must not obscure the collision plane.
+- Use massive geometric silhouettes, stepped or rugged profiles, deep recesses, offset forms and long planes where appropriate. Structural fins and light seams are optional test motifs, not evidence of a particular civilization, material, location or setting.
+- Large forms first, small detail second. The looming background is emotionally dominant, not decoration. One major compositional gesture per slice; let silence, mass and negative space carry mood.
+- Test cool matte surfaces and soft volumetric haze; no canonical material palette yet. No gratuitous grunge, chromatic aberration, scanlines or heavy bloom.
+- Depth: four compositional planes: readable playable foreground, near masses, far monumental silhouettes, and atmospheric horizon. Keep scenery replaceable independently of collision. Parallax is subtle and must not obscure the collision plane.
 - Light: soft shafts and reflected pools, selective emissive seams, distant openings. Avoid full-screen gradients that erase gameplay contrast. Real lighting where useful; stylized layered shading is acceptable if it looks coherent.
 
 ## Camera and character
 
-Side-on 2D gameplay; optional 2.5D-looking scenery, no perspective-dependent collision. Use a stable 16:9 design viewport with aspect-aware framing; don't stretch geometry. Camera follows gently with a small look-ahead, never hides the next landing. Initial test character about 4–6% of viewport height: simple distinct silhouette, minimal face/detail, readable against every route. Avoid reproducing the reference figure; prototype a small angular surveyor-like silhouette with a single pale seam. Character identity is open.
+Side-on 2D gameplay; optional 2.5D-looking scenery, no perspective-dependent collision. Use a stable 16:9 design viewport with aspect-aware framing; don't stretch geometry. As a test composition, aim for the player and route in the lower 15–25% of the frame during ordinary grounded traversal, with the upper space dominated by immense looming forms. This is a framing target, not a rigid constraint during jumps or accessibility adjustments. Camera follows gently with look-ahead, never hides the next landing. Initial placeholder figure about 4–6% of viewport height: distinct, readable silhouette with no identity, occupation, costume lore or backstory. Avoid reproducing the reference figure.
 
 ## Motion and interface
 

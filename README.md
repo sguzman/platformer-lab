@@ -2,7 +2,7 @@
 
 A small game-development laboratory for a deeply atmospheric geometric 2D platformer. This is the repository name, not the eventual game's title.
 
-**Core promise:** move, jump, land, reach the next space. The architecture, lighting and sound should make that simple experience memorable.
+**Core promise:** move, jump, land, reach the next space. The looming landscape, lighting and sound should make that simple experience memorable. Story and landscape type are deliberately unfinished; prototypes are non-canonical.
 
 The first milestone is one playable room. No combat, inventory, economy, crafting, skill tree, lore encyclopedia or large content pipeline is authorized.
 
@@ -13,6 +13,7 @@ The first milestone is one playable room. No combat, inventory, economy, craftin
 ## Start here
 
 - [Project charter and scope](docs/CHARTER.md)
+- [Narrative and setting — intentionally unfinished](docs/NARRATIVE_STATUS.md)
 - [Visual identity](docs/VISUAL_IDENTITY.md)
 - [Audio identity](docs/AUDIO_IDENTITY.md)
 - [Campaigns and acceptance gates](docs/ROADMAP.md)

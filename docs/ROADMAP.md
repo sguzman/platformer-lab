@@ -12,6 +12,10 @@ Development is deliberately bounded. Each gate is a deliverable, not a reason to
 
 P01–P03 may share the same room. P02/P03 can iterate without new mechanics. P04 is the first stop gate: only after owner feedback decide whether to add a second room or stop. No release plan or commercial name is implied.
 
+### Narrative and landscape reservation
+
+Story, setting, landscape type and protagonist identity are explicitly unfinished and owner-reserved. Every prototype is non-canonical. No story campaign, biome commitment or lore work is authorized; no gate depends on those choices. See [reservation](NARRATIVE_STATUS.md).
+
 ### P01 constraints
 
 Start with the supplied small headless movement experiment. Measure and tune movement feel through a single native room. Candidate renderer selection should weigh build simplicity, GPU acceleration, input/audio support, native Linux/Wayland/X11 reliability, and maintainability. Do not build multiple engines or launch a benchmark campaign. Keep collisions deterministic and test floor, wall, jump, landing, fall/reset, exit. No slopes, complex moving platforms, wall jump, dash, double jump or enemies until a concrete playtest motivates them.
