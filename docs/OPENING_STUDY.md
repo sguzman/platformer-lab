@@ -1,6 +1,6 @@
 # P11 — consolidated opening playtest
 
-Technical CI [48823685079](https://github.com/sguzman/platformer-lab/actions/runs/48823685079) passed deterministic and actual keyboard/mouse end-to-end routes. See [seven actual captures](evidence/p11/README.md). Final formatting CI pending at archival commit.
+Technical CI [48823685079](https://github.com/sguzman/platformer-lab/actions/runs/48823685079) passed deterministic and actual keyboard/mouse end-to-end routes. See [seven actual captures](evidence/p11/README.md). Final strict formatting and regression [CI 48824272612](https://github.com/sguzman/platformer-lab/actions/runs/48824272612) passed on c3e2740.
 
 From updated repository:
 

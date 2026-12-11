@@ -111,3 +111,6 @@ CI 48822685655 passed both jobs; inspected all seven actual captures. Warm villa
 
 ## P11 technical opening gate / owner review preparation
 CI 48823685079 passed both jobs, including live SDL keyboard/mouse sequence through Friction, Request, Ready, Travel, tool acquisition/deployment, Return and Repaired without reset. Inspected refined Travel and Repaired captures: visible recovery component, readable controls, foreground player and water state. Archived seven native captures and restored exact runner rustfmt. Strict CI pending on this archival commit. Owner review is next after strict CI; stop at that gate, no further features or later acts. See docs/OPENING_STUDY.md for one consolidated playtest. Provisional art, dialogue, pump and abstract return; physical controller and host performance/listening still unverified.
+
+## P11 final technical verification — owner QA gate
+Strict archival CI 48824272612 completed successfully on c3e2740. All approved P06–P11 technical deliverables and available automated verification complete. Stop implementation here. Owner desktop playtest required per docs/OPENING_STUDY.md; subjective art/music/narrative, host performance and optional physical controller remain unverified. No later acts, additional features or release work authorized.
