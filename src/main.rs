@@ -182,7 +182,13 @@ fn draw_opening(o: &Opening, time: f32) {
     if o.beat == Beat::Travel {
         draw_tool(&o.tool, time);
         rect(12.0, 55.0, 760.0, 24.0, 0x161719e0);
-        menu::text(22.0, 62.0, 1.4, "A/D MOVE - SPACE JUMP - PUMP PART AT FAR DOOR", 0xf4d7b5ff);
+        menu::text(
+            22.0,
+            62.0,
+            1.4,
+            "A/D MOVE - SPACE JUMP - PUMP PART AT FAR DOOR",
+            0xf4d7b5ff,
+        );
         // A distinct cyan component sits at the recovery doorway.
         rect(901.0, 418.0, 16.0, 12.0, 0x83daeaff);
         rect(905.0, 421.0, 8.0, 6.0, 0x25475bff);
@@ -200,11 +206,26 @@ fn draw_opening(o: &Opening, time: f32) {
         scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
         let (first, second) = match o.beat {
             Beat::Home => ("HOME", "FIND THE WORKER BY THE LEFT HOUSE"),
-            Beat::Friction => ("MC: I COULD FIX THINGS FOR US", "WORKER: TODAY WE NEED HANDS IN THE FIELD"),
-            Beat::Request => ("WORKER: THE WATER PUMP HAS FAILED", "TALK AT THE HEARTH ABOUT A REPLACEMENT"),
-            Beat::Ready => ("MC: I WANTED TO STAY AND STUDY", "I WILL GO FIND THE PART - HEAD TO THE GATE"),
-            Beat::Return => ("HOME AGAIN - PART RECOVERED", "RETURN TO THE PUMP BY THE HEARTH"),
-            Beat::Repaired => ("THE PUMP WORKS AGAIN", "WORKER: THAT SAVES US HOURS EACH DAY"),
+            Beat::Friction => (
+                "MC: I COULD FIX THINGS FOR US",
+                "WORKER: TODAY WE NEED HANDS IN THE FIELD",
+            ),
+            Beat::Request => (
+                "WORKER: THE WATER PUMP HAS FAILED",
+                "TALK AT THE HEARTH ABOUT A REPLACEMENT",
+            ),
+            Beat::Ready => (
+                "MC: I WANTED TO STAY AND STUDY",
+                "I WILL GO FIND THE PART - HEAD TO THE GATE",
+            ),
+            Beat::Return => (
+                "HOME AGAIN - PART RECOVERED",
+                "RETURN TO THE PUMP BY THE HEARTH",
+            ),
+            Beat::Repaired => (
+                "THE PUMP WORKS AGAIN",
+                "WORKER: THAT SAVES US HOURS EACH DAY",
+            ),
             Beat::Travel => unreachable!(),
         };
         rect(12.0, 10.0, 790.0, 62.0, 0x161719e0);
@@ -221,7 +242,13 @@ fn draw_opening(o: &Opening, time: f32) {
             Beat::Travel => "DEPLOY BRIDGE",
             _ => "TALK",
         };
-        menu::text(252.0, 360.0, 1.7, &format!("{prompt} - E / X / CLICK"), 0xf4d7b5ff);
+        menu::text(
+            252.0,
+            360.0,
+            1.7,
+            &format!("{prompt} - E / X / CLICK"),
+            0xf4d7b5ff,
+        );
     }
 }
 fn report(event: Event) {
@@ -425,7 +452,11 @@ fn main() {
         audio.scene(if menu.title_music() {
             audio::Music::Title
         } else if opening_mode {
-            if opening.beat == Beat::Travel { audio::Music::Brooding } else { audio::Music::Refuge }
+            if opening.beat == Beat::Travel {
+                audio::Music::Brooding
+            } else {
+                audio::Music::Refuge
+            }
         } else if communal {
             if refuge.outside {
                 audio::Music::Ambient
@@ -469,7 +500,10 @@ fn main() {
                 }
                 if activate && opening.can_interact() {
                     opening.interact();
-                    println!("opening-interaction: {:?} acquired={} deployed={}", opening.beat, opening.tool.acquired, opening.tool.deployed);
+                    println!(
+                        "opening-interaction: {:?} acquired={} deployed={}",
+                        opening.beat, opening.tool.acquired, opening.tool.deployed
+                    );
                 }
             }
             if technology && keys & 4096 != 0 {
