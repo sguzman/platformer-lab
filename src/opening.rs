@@ -26,7 +26,10 @@ pub struct Opening {
 }
 impl Opening {
     pub fn extended() -> Self {
-        Self { extended: true, ..Self::default() }
+        Self {
+            extended: true,
+            ..Self::default()
+        }
     }
     pub fn player(&self) -> Player {
         if self.beat == Beat::Travel {
@@ -71,7 +74,11 @@ impl Opening {
     }
     pub fn step(&mut self, input: Input) -> Event {
         if input.reset {
-            *self = if self.extended { Self::extended() } else { Self::default() };
+            *self = if self.extended {
+                Self::extended()
+            } else {
+                Self::default()
+            };
             return Event::Reset;
         }
         if self.beat == Beat::Travel {
@@ -132,23 +139,33 @@ mod tests {
         for _ in 0..2400 {
             let input = a.replay_input();
             assert_ne!(a.step(input), Event::Reset);
-            if a.beat == Beat::Vista { break; }
+            if a.beat == Beat::Vista {
+                break;
+            }
         }
         assert_eq!(a.beat, Beat::Vista);
         assert!(a.tool.acquired && a.tool.deployed);
         let tool = a.tool;
-        assert!((0..600).any(|_| a.step(Input { axis: 1.0, ..Input::default() }) == Event::Reset));
+        assert!((0..600).any(|_| a.step(Input {
+            axis: 1.0,
+            ..Input::default()
+        }) == Event::Reset));
         assert_eq!(a.beat, Beat::Vista);
         assert_eq!(a.vista, Room::default());
         assert_eq!(a.tool, tool);
         for _ in 0..2400 {
             let input = a.replay_input();
             assert_ne!(a.step(input), Event::Reset);
-            if a.beat == Beat::Repaired { break; }
+            if a.beat == Beat::Repaired {
+                break;
+            }
         }
         assert_eq!(a.beat, Beat::Repaired);
         assert_eq!(a.tool, tool);
-        a.step(Input { reset: true, ..Input::default() });
+        a.step(Input {
+            reset: true,
+            ..Input::default()
+        });
         assert_eq!(a, Opening::extended());
     }
 

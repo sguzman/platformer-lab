@@ -9,7 +9,10 @@ use platformer_lab::{
     DT,
     opening::{Beat, Opening},
     refuge::{Refuge, Site},
-    room::{BRIDGE, EXIT, Event, Input, Room, SOLIDS, TOOL_X, ToolStudy, VISTA_SOLIDS, test_route, tool_route},
+    room::{
+        BRIDGE, EXIT, Event, Input, Room, SOLIDS, TOOL_X, ToolStudy, VISTA_SOLIDS, test_route,
+        tool_route,
+    },
 };
 use std::{
     ffi::{CString, c_char},
@@ -204,7 +207,13 @@ fn draw_vista(room: &Room, time: f32) {
     rect(905.0, 421.0, 8.0, 6.0, 0x25475bff);
     scene::player(rect, room.player, time, LANDING.with(|v| v.get()));
     rect(12.0, 10.0, 730.0, 30.0, 0x161719d0);
-    menu::text(22.0, 20.0, 1.5, "HIGH TERRACES - JUMP THE STEPS - PART AT FAR DOOR", 0xf4d7b5ff);
+    menu::text(
+        22.0,
+        20.0,
+        1.5,
+        "HIGH TERRACES - JUMP THE STEPS - PART AT FAR DOOR",
+        0xf4d7b5ff,
+    );
 }
 fn draw_opening(o: &Opening, time: f32) {
     if o.beat == Beat::Travel {
@@ -214,7 +223,11 @@ fn draw_opening(o: &Opening, time: f32) {
             22.0,
             62.0,
             1.4,
-            if o.extended { "A/D MOVE - SPACE JUMP - NEXT AREA AT FAR DOOR" } else { "A/D MOVE - SPACE JUMP - PUMP PART AT FAR DOOR" },
+            if o.extended {
+                "A/D MOVE - SPACE JUMP - NEXT AREA AT FAR DOOR"
+            } else {
+                "A/D MOVE - SPACE JUMP - PUMP PART AT FAR DOOR"
+            },
             0xf4d7b5ff,
         );
         if !o.extended {
@@ -324,7 +337,9 @@ fn main() {
     };
     let communal = args.iter().any(|s| s == "--communal" || s == "--qa-refuge");
     let technology = args.iter().any(|s| s == "--technology" || s == "--qa-tool");
-    let extended = args.iter().any(|s| s == "--extended-opening" || s == "--qa-extended-opening");
+    let extended = args
+        .iter()
+        .any(|s| s == "--extended-opening" || s == "--qa-extended-opening");
     let opening_mode = extended || args.iter().any(|s| s == "--opening" || s == "--qa-opening");
     let qa = args.iter().any(|s| s == "--qa-route");
     let Some(display) = Display::open() else {
@@ -333,7 +348,11 @@ fn main() {
     let mut room = Room::default();
     let mut refuge = Refuge::default();
     let mut tool = ToolStudy::default();
-    let mut opening = if extended { Opening::extended() } else { Opening::default() };
+    let mut opening = if extended {
+        Opening::extended()
+    } else {
+        Opening::default()
+    };
     if args.iter().any(|s| s == "--qa-extended-opening") {
         let mut crest = false;
         let mut jumps = 0;
@@ -342,12 +361,18 @@ fn main() {
             let input = opening.replay_input();
             let event = opening.step(input);
             assert_ne!(event, Event::Reset);
-            if previous == Beat::Vista && event == Event::Jumped { jumps += 1; }
+            if previous == Beat::Vista && event == Event::Jumped {
+                jumps += 1;
+            }
             if opening.beat == Beat::Vista && previous != Beat::Vista {
                 draw_opening(&opening, tick as f32 * DT);
                 assert!(display.capture("artifacts/vista-entry.bmp"));
             }
-            if opening.beat == Beat::Vista && opening.player().grounded && opening.player().y == 350.0 && !crest {
+            if opening.beat == Beat::Vista
+                && opening.player().grounded
+                && opening.player().y == 350.0
+                && !crest
+            {
                 draw_opening(&opening, tick as f32 * DT);
                 assert!(display.capture("artifacts/vista-crest.bmp"));
                 crest = true;
@@ -553,7 +578,11 @@ fn main() {
                 room = Room::default();
                 refuge = Refuge::default();
                 tool = ToolStudy::default();
-                opening = if extended { Opening::extended() } else { Opening::default() };
+                opening = if extended {
+                    Opening::extended()
+                } else {
+                    Opening::default()
+                };
                 sim_time = 0.0;
                 LANDING.with(|v| v.set(0.0));
             }

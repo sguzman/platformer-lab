@@ -232,7 +232,10 @@ pub fn vista_route(room: &Room) -> Input {
     let p = room.player;
     Input {
         axis: 1.0,
-        jump: p.grounded && ((215.0..250.0).contains(&p.x) || (465.0..500.0).contains(&p.x) || (695.0..730.0).contains(&p.x)),
+        jump: p.grounded
+            && ((215.0..250.0).contains(&p.x)
+                || (465.0..500.0).contains(&p.x)
+                || (695.0..730.0).contains(&p.x)),
         reset: false,
     }
 }
@@ -254,7 +257,10 @@ mod tests {
     #[test]
     fn stepped_vista_three_jumps_and_local_recovery() {
         let mut room = Room::default();
-        assert!((0..600).any(|_| room.step_vista(Input { axis: 1.0, ..Input::default() }) == Event::Reset));
+        assert!((0..600).any(|_| room.step_vista(Input {
+            axis: 1.0,
+            ..Input::default()
+        }) == Event::Reset));
         assert_eq!(room, Room::default());
         let mut jumps = 0;
         for _ in 0..1200 {
@@ -262,7 +268,9 @@ mod tests {
             let e = room.step_vista(input);
             assert_ne!(e, Event::Reset);
             jumps += usize::from(e == Event::Jumped);
-            if room.complete { break; }
+            if room.complete {
+                break;
+            }
         }
         assert!(room.complete);
         assert_eq!(jumps, 3);

@@ -147,3 +147,6 @@ P14 strict CI 48873198434 passed. Added opt-in --extended-opening (original --op
 
 ## P15 workflow correction
 Run 48881552272 failed before scheduling jobs: JavaScript replacement string interpreted the regex end anchor followed by a quote as a replacement token, corrupting YAML. Reconstructed workflow from last passing revision using literal replacement callback; retained previous regression steps and added intended vista test. No gameplay change. New CI pending; feasibility not yet verified.
+
+## P15 technical traversal gate complete
+CI 48882805594 passed both jobs, including stepped vista three-jump replay, local recovery preserving prior tool, extended opening through repair via launcher and all previous regressions. Native replay reported vista_jumps=3 ticks=1472 (zero-based final tick). Inspected actual entry, crest and repaired captures: clear step edges and visible destination, cobalt scale contrast; still simple rectangular geometry. Archived actual evidence and exact runner rustfmt. Strict CI pending; extended live input and subjective pacing remain unverified, to be covered at P17. Next P16 technology refinement, no new owner action.
