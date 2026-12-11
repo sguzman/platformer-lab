@@ -19,8 +19,20 @@ static void connect_controller(void) {
 int pl_open(void) {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) goto fail;
     const int small = SDL_getenv("PL_SMALL_QA") != NULL;
+    int width = small ? 640 : 960, height = small ? 360 : 540;
+    const char *size = SDL_getenv("PL_VIEWPORT");
+    if (size) {
+        int w, h;
+        char extra;
+        if (sscanf(size, "%dx%d%c", &w, &h, &extra) != 2 || w < 640 || h < 360 ||
+            w > 3840 || h > 2160) {
+            fprintf(stderr, "Invalid PL_VIEWPORT (expected WIDTHxHEIGHT, 640x360 to 3840x2160)\n");
+            goto fail;
+        }
+        width = w; height = h;
+    }
     window = SDL_CreateWindow("Platformer Lab | Movement test", SDL_WINDOWPOS_CENTERED,
-                              SDL_WINDOWPOS_CENTERED, small ? 640 : 960, small ? 360 : 540, SDL_WINDOW_RESIZABLE);
+                              SDL_WINDOWPOS_CENTERED, width, height, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
     if (!window) goto fail;
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
@@ -100,6 +112,14 @@ void pl_triangle(float ax, float ay, float bx, float by, float cx, float cy, uin
     SDL_Vertex v[3] = {{{ax, ay}, color, {0, 0}}, {{bx, by}, color, {0, 0}},
                        {{cx, cy}, color, {0, 0}}};
     SDL_RenderGeometry(renderer, NULL, v, 3, NULL, 0);
+}
+void pl_gradient(float x, float y, float w, float h, uint32_t top, uint32_t bottom) {
+    SDL_Color a = {top >> 24, top >> 16, top >> 8, top};
+    SDL_Color b = {bottom >> 24, bottom >> 16, bottom >> 8, bottom};
+    SDL_Vertex v[4] = {{{x,y},a,{0,0}}, {{x+w,y},a,{0,0}},
+                       {{x+w,y+h},b,{0,0}}, {{x,y+h},b,{0,0}}};
+    const int indices[6] = {0,1,2,0,2,3};
+    SDL_RenderGeometry(renderer, NULL, v, 4, indices, 6);
 }
 void pl_clear(uint32_t rgba) {
     SDL_SetRenderDrawColor(renderer, rgba >> 24, rgba >> 16, rgba >> 8, rgba);

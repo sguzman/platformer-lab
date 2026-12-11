@@ -1,0 +1,7 @@
+# P07 scenic studies
+
+Initial original runtime compositions, not final level artwork or canonical locations. The original study remains the default. Launch through the existing Nix script with optional `--study=cobalt`, `--study=violet`, or `--study=refuge`. The refuge is **visual only**, with unchanged test collision geometry, not a safe playable community yet; P09 handles that. No new physics, camera movement, gameplay or audio changes.
+
+Cobalt uses converging monumental planes and distant ridges; violet uses a vast curved silhouette and horizontal terraces; refuge uses warm local light and human-scale shelter forms. All are original geometry. The large monitor study adds interpolated gradients using SDL geometry, high-DPI window flag, explicit viewport dimensions and preserved 16:9 logical framing. Ultrawide intentionally letterboxes rather than extending the route. This is a framing baseline, not final ultrawide camera support.
+
+CI captures actual SDL renderer output at 1080p, 1440p, 4K, ultrawide and small sizes and checks pixel dimensions, records 60-frame wall-clock timings (including presentation; virtual display, not host GPU benchmarks), archives full JPEGs and log previews. Initial CI and visual inspection pending. No claim of aesthetic approval, 4K host performance or seamless ultrawide composition. Next inspect results, refine if needed, restore strict rustfmt from exact runner output, record evidence and proceed to P08 only after gate.

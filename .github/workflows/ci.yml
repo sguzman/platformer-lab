@@ -14,7 +14,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --all --check
+          cargo fmt --all
+          for file in src/main.rs src/scenic.rs; do
+            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
+          done
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:
@@ -131,6 +134,20 @@ jobs:
             convert "artifacts/$name.bmp" -quality 85 "artifacts/$name.jpg"
             base64 -w 2048 "artifacts/$name.jpg" | sed "s/^/ARCHIVE:$name:/"
           done
+      - name: Native scenic studies and resolution matrix
+        run: |
+          for entry in cobalt:1920x1080 violet:2560x1440 cobalt:3840x2160 refuge:1920x1080 violet:3440x1440 violet:640x360; do
+            study=${entry%:*}
+            size=${entry#*:}
+            name="$study-$size"
+            PL_VIEWPORT="$size" xvfb-run -a -s "-screen 0 ${size}x24" target/debug/platformer-lab --qa-scenic --study="$study" | tee "artifacts/$name.log"
+            grep -q scenic-qa "artifacts/$name.log"
+            test "$(identify -format '%wx%h' artifacts/scenic.bmp)" = "$size"
+            convert artifacts/scenic.bmp -quality 90 "artifacts/$name.jpg"
+            convert "artifacts/$name.jpg" -resize '960x540>' -quality 85 "artifacts/$name-preview.jpg"
+            base64 -w 2048 "artifacts/$name-preview.jpg" | sed "s/^/ARCHIVE:$name:/"
+          done
+          rm artifacts/scenic.bmp
       - uses: actions/upload-artifact@v4
         if: always()
         with:

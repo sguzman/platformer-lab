@@ -1,0 +1,153 @@
+//! Original, replaceable scenic studies. No geometry here is collision geometry.
+type Point = (f32, f32);
+type RectFn = fn(f32, f32, f32, f32, u32);
+type TriFn = fn(Point, Point, Point, u32);
+type GradientFn = fn(f32, f32, f32, f32, u32, u32);
+
+#[derive(Clone, Copy, Debug, Default)]
+pub enum Study {
+    #[default]
+    Original,
+    Cobalt,
+    Violet,
+    Refuge,
+}
+impl Study {
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "original" => Some(Self::Original),
+            "cobalt" => Some(Self::Cobalt),
+            "violet" => Some(Self::Violet),
+            "refuge" => Some(Self::Refuge),
+            _ => None,
+        }
+    }
+    pub fn palette(self) -> [u32; 3] {
+        match self {
+            Self::Original => [0x080f18ff, 0x68859aff, 0x22394bff],
+            Self::Cobalt => [0x080e23ff, 0x9ec7faff, 0x1c3159ff],
+            Self::Violet => [0x170d26ff, 0xe3bdeaff, 0x42305bff],
+            Self::Refuge => [0x271b22ff, 0xf5c98dff, 0x64402eff],
+        }
+    }
+}
+
+fn quad(tri: TriFn, a: Point, b: Point, c: Point, d: Point, color: u32) {
+    tri(a, b, c, color);
+    tri(a, c, d, color);
+}
+fn ridge(tri: TriFn, points: &[Point], shift: f32, bottom: f32, color: u32) {
+    for p in points.windows(2) {
+        let a = (p[0].0 - shift, p[0].1);
+        let b = (p[1].0 - shift, p[1].1);
+        quad(tri, a, b, (b.0, bottom), (a.0, bottom), color);
+    }
+}
+fn arc(tri: TriFn, center: Point, radius: (f32, f32), thickness: f32, start: f32, end: f32, color: u32) {
+    let point = |t: f32, inset: f32| {
+        (center.0 + (radius.0 - inset) * t.cos(), center.1 + (radius.1 - inset) * t.sin())
+    };
+    for i in 0..96 {
+        let a = start + (end - start) * i as f32 / 96.0;
+        let b = start + (end - start) * (i + 1) as f32 / 96.0;
+        quad(tri, point(a, 0.0), point(b, 0.0), point(b, thickness), point(a, thickness), color);
+    }
+}
+fn cobalt(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
+    let far = (x - 480.0) * 0.018;
+    let near = (x - 480.0) * 0.05;
+    grad(0.0, 0.0, 960.0, 540.0, 0x101b53ff, 0x83c9efff);
+    // Distant ranges and immense converging planes, with a bright central horizon.
+    ridge(tri, &[(-100.0, 220.0), (50.0, 183.0), (116.0, 201.0), (192.0, 154.0), (250.0, 180.0), (332.0, 135.0), (405.0, 211.0), (477.0, 197.0), (555.0, 245.0), (654.0, 171.0), (719.0, 192.0), (818.0, 116.0), (903.0, 181.0), (1060.0, 148.0)], far, 540.0, 0x4c79bbff);
+    ridge(tri, &[(-100.0, 304.0), (76.0, 220.0), (148.0, 254.0), (210.0, 192.0), (300.0, 311.0), (425.0, 337.0), (560.0, 320.0), (650.0, 254.0), (715.0, 278.0), (800.0, 199.0), (1050.0, 272.0)], far * 1.8, 540.0, 0x315d9aff);
+    for (left, top, right, bottom) in [(35.0, 35.0, 195.0, 356.0), (202.0, 88.0, 289.0, 324.0), (760.0, -45.0, 920.0, 379.0)] {
+        let l = left - near;
+        let r = right - near;
+        quad(tri, (l, top), (r, top + 28.0), (r - 31.0, bottom), (l + 45.0, bottom - 20.0), 0x162b63ff);
+        tri((l, top), (r, top + 28.0), (r - 31.0, bottom), 0x2855a1ff);
+        for j in 1..8 {
+            let t = j as f32 / 8.0;
+            let ax = l + (r - l) * t;
+            quad(tri, (ax, top + 28.0*t), (ax+1.0, top+28.0*t), (ax+45.0-76.0*t, bottom-20.0+20.0*t), (ax+44.0-76.0*t, bottom-20.0+20.0*t), 0x7fb5ef36);
+        }
+    }
+    // A single vast diagonal spanning form, not a repeated column wall.
+    quad(tri, (-70.0-near, -30.0), (460.0-near, -30.0), (327.0-near, 104.0), (-70.0-near, 204.0), 0x0c173dff);
+    quad(tri, (-70.0-near, 204.0), (327.0-near, 104.0), (310.0-near, 121.0), (-70.0-near, 232.0), 0x23437aff);
+    for i in 0..24 {
+        let s = i as f32 * 3.0;
+        tri((533.0-far-s, 0.0), (550.0-far+s, 0.0), (380.0-far-s, 440.0), 0xc5edff03);
+    }
+    grad(0.0, 265.0, 960.0, 175.0, 0x8ec8ee00, 0x80bde66e);
+    rect(432.0-far, 311.0, 94.0, 2.0, 0xd4edff90);
+    grad(0.0, 420.0, 960.0, 120.0, 0x080e2300, 0x080e23ff);
+}
+fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
+    let far = (x - 480.0) * 0.012;
+    let mid = (x - 480.0) * 0.03;
+    grad(0.0, 0.0, 960.0, 540.0, 0x200d3eff, 0xe6a4d8ff);
+    // Wide concave monumental silhouette, contrasted with the cobalt diagonals.
+    let center = (515.0 - far, 221.0);
+    arc(tri, center, (317.0, 310.0), 48.0, -3.05, -0.12, 0x4b246fff);
+    arc(tri, center, (317.0, 310.0), 3.0, -3.05, -0.12, 0xc395e8ff);
+    arc(tri, center, (258.0, 251.0), 9.0, -2.86, -0.36, 0x9254baff);
+    for i in 0..17 {
+        let t = -3.02 + 2.86 * i as f32 / 16.0;
+        let point = |r: f32, angle: f32| (center.0 + r * angle.cos(), center.1 + r * angle.sin());
+        quad(tri, point(270.0, t), point(321.0, t), point(321.0, t+0.008), point(270.0, t+0.008), 0xe0a9ee38);
+    }
+    ridge(tri, &[(-90.0, 306.0), (80.0, 281.0), (190.0, 315.0), (260.0, 267.0), (370.0, 342.0), (480.0, 321.0), (580.0, 349.0), (720.0, 279.0), (815.0, 309.0), (1050.0, 231.0)], far, 540.0, 0x85519aff);
+    // Layered terrace silhouettes create a different horizontal rhythm.
+    for (a,b,top,depth) in [(-100.0, 244.0, 197.0, 26.0), (35.0, 290.0, 256.0, 20.0), (725.0, 1050.0, 142.0, 32.0), (674.0, 1050.0, 225.0, 26.0)] {
+        let l = a-mid;
+        let r = b-mid;
+        quad(tri, (l,top), (r,top), (r-20.0,top+depth), (l-15.0,top+depth), 0x754394ff);
+        quad(tri, (l-15.0,top+depth), (r-20.0,top+depth), (r-20.0,445.0), (l-15.0,445.0), 0x39204fff);
+        rect(l,top, r-l,1.0,0xd59ae6a0);
+        for i in 0..12 {
+            let p=l+(r-l)*i as f32/12.0;
+            rect(p,top+depth+10.0,1.0,52.0,0xbe83d52a);
+        }
+    }
+    grad(0.0, 276.0, 960.0, 154.0, 0xf0b2db00, 0xe9a5d970);
+    rect(445.0-far, 352.0, 94.0, 1.0, 0xffd9e7a0);
+    grad(0.0, 420.0, 960.0, 120.0, 0x170d2600, 0x170d26ff);
+}
+fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn) {
+    grad(0.0, 0.0, 960.0, 540.0, 0x332239ff, 0xd5a46fff);
+    ridge(tri, &[(-100.0, 185.0), (88.0, 118.0), (175.0, 168.0), (300.0, 107.0), (465.0, 227.0), (610.0, 151.0), (758.0, 190.0), (1030.0, 98.0)], 0.0, 540.0, 0x705365ff);
+    ridge(tri, &[(-100.0, 260.0), (80.0, 215.0), (193.0, 250.0), (352.0, 211.0), (500.0, 285.0), (650.0, 220.0), (810.0, 263.0), (1050.0, 203.0)], 0.0, 540.0, 0x89645fff);
+    grad(0.0, 210.0, 960.0, 225.0, 0xe7bc8a00, 0xe7bc8a65);
+    // Original shelter forms on an intentionally non-canonical composition study.
+    for (x,w,h) in [(35.0,147.0,103.0),(193.0,111.0,82.0),(365.0,191.0,114.0),(604.0,135.0,84.0),(755.0,161.0,108.0)] {
+        let y=440.0-h;
+        rect(x,y,w,h,0x593d42ff);
+        rect(x+w*0.72,y,w*0.28,h,0x3b2b37ff);
+        tri((x-11.0,y),(x+w*0.50,y-47.0),(x+w+11.0,y),0x352733ff);
+        tri((x-11.0,y),(x+w*0.50,y-47.0),(x+w*0.48,y),0x68464aff);
+        rect(x-9.0,y-1.0,w+18.0,2.0,0xf3c08a80);
+        for j in 0..2 {
+            let wx=x+18.0+j as f32*34.0;
+            grad(wx-12.0,y+15.0,43.0,43.0,0xffba6418,0xffba6400);
+            rect(wx,y+28.0,17.0,20.0,0xffd798ff);
+            rect(wx+8.0,y+28.0,1.0,20.0,0x916044ff);
+            rect(wx,y+37.0,17.0,1.0,0x916044ff);
+        }
+        rect(x+w-35.0,400.0,19.0,40.0,0x2e242fff);
+        rect(x+w-32.0,404.0,2.0,36.0,0xd69b6890);
+    }
+    for (x,y) in [(325.0,376.0),(574.0,382.0),(742.0,368.0)] {
+        rect(x,y,2.0,64.0,0x362831ff);
+        grad(x-24.0,y-4.0,50.0,58.0,0xffc77c20,0xffc77c00);
+        rect(x-3.0,y-4.0,8.0,9.0,0xffdfabff);
+    }
+    grad(0.0, 428.0, 960.0, 112.0, 0x271b2200, 0x271b22ff);
+}
+pub fn background(study: Study, rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
+    match study {
+        Study::Original => crate::scene::background(rect, tri, x),
+        Study::Cobalt => cobalt(rect, tri, grad, x),
+        Study::Violet => violet(rect, tri, grad, x),
+        Study::Refuge => refuge(rect, tri, grad),
+    }
+}
