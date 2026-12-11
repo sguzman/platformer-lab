@@ -1,0 +1,124 @@
+//! Native test room. The C bridge only handles SDL window, input and primitives.
+use platformer_lab::{DT, room::{BODY_HEIGHT, EXIT, Event, HALF_WIDTH, Input, Room, SOLIDS, test_route}};
+use std::{ffi::{CString, c_char}, time::{Duration, Instant}};
+
+unsafe extern "C" {
+    fn pl_open() -> i32;
+    fn pl_poll() -> i32;
+    fn pl_rect(x: f32, y: f32, w: f32, h: f32, rgba: u32);
+    fn pl_clear(rgba: u32);
+    fn pl_present();
+    fn pl_title(title: *const c_char);
+    fn pl_capture(path: *const c_char) -> i32;
+    fn pl_close();
+}
+
+struct Display;
+impl Display {
+    fn open() -> Option<Self> {
+        // SDL owns the single main-thread window for the lifetime of Display.
+        (unsafe { pl_open() } == 1).then_some(Self)
+    }
+    fn poll(&self) -> i32 {
+        unsafe { pl_poll() }
+    }
+    fn title(&self, text: &str) {
+        let text = CString::new(text).expect("static title");
+        unsafe { pl_title(text.as_ptr()) }
+    }
+    fn capture(&self, path: &str) -> bool {
+        let path = CString::new(path).expect("capture path");
+        unsafe { pl_capture(path.as_ptr()) == 1 }
+    }
+}
+impl Drop for Display {
+    fn drop(&mut self) {
+        unsafe { pl_close() }
+    }
+}
+fn rect(x: f32, y: f32, w: f32, h: f32, color: u32) {
+    unsafe { pl_rect(x, y, w, h, color) }
+}
+fn draw(room: &Room) {
+    unsafe { pl_clear(0x13212eff) }
+    // Neutral background masses only: not canonical scenery or P02 art.
+    rect(70.0, 0.0, 190.0, 405.0, 0x22394bff);
+    rect(350.0, 0.0, 110.0, 395.0, 0x37546bff);
+    rect(680.0, 0.0, 210.0, 410.0, 0x22394bff);
+    for r in SOLIDS {
+        rect(r.x, r.y, r.w, r.h, 0x080f18ff);
+        rect(r.x, r.y, r.w, 2.0, 0x68859aff);
+    }
+    rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x37546bff);
+    rect(EXIT.x + 2.0, EXIT.y + 2.0, EXIT.w - 4.0, 2.0, 0x78d6e5ff);
+    let p = room.player;
+    rect(p.x - HALF_WIDTH, p.y - BODY_HEIGHT, HALF_WIDTH * 2.0, BODY_HEIGHT, 0xa6bbc9ff);
+    rect(p.x - 4.0, p.y - BODY_HEIGHT + 4.0, 8.0, 3.0, 0x78d6e5ff);
+    if room.complete {
+        rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x78d6e580);
+    }
+}
+fn report(event: Event) {
+    if event != Event::None {
+        println!("movement-event: {event:?}");
+    }
+}
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let qa = args.iter().any(|s| s == "--qa-route");
+    let Some(display) = Display::open() else {
+        std::process::exit(1);
+    };
+    let mut room = Room::default();
+    if qa {
+        draw(&room);
+        assert!(display.capture("artifacts/room-start.bmp"));
+        for _ in 0..1200 {
+            let input = test_route(&room);
+            report(room.step(input));
+            if room.complete {
+                draw(&room);
+                assert!(display.capture("artifacts/room-exit.bmp"));
+                unsafe { pl_present() }
+                println!("native-route-complete");
+                return;
+            }
+        }
+        panic!("test route did not reach exit");
+    }
+    display.title("Platformer Lab | A/D or arrows: move | Space: jump | R: reset | Esc: close");
+    let mut last = Instant::now();
+    let mut accumulator = 0.0_f32;
+    let mut jump = false;
+    let mut reset = false;
+    loop {
+        let frame_start = Instant::now();
+        let keys = display.poll();
+        if keys & 16 != 0 {
+            break;
+        }
+        jump |= keys & 4 != 0;
+        reset |= keys & 8 != 0;
+        let axis = f32::from((keys & 2 != 0) as u8) - f32::from((keys & 1 != 0) as u8);
+        accumulator += (frame_start - last).as_secs_f32().min(0.1);
+        last = frame_start;
+        while accumulator >= DT {
+            let event = room.step(Input { axis, jump, reset });
+            report(event);
+            if event == Event::ReachedExit {
+                display.title("Platformer Lab | Exit reached | R: reset | Esc: close");
+            } else if event == Event::Reset {
+                display.title("Platformer Lab | A/D or arrows: move | Space: jump | R: reset | Esc: close");
+            }
+            jump = false;
+            reset = false;
+            accumulator -= DT;
+        }
+        draw(&room);
+        unsafe { pl_present() }
+        // Software renderer fallback should not spin at maximum CPU.
+        if let Some(remaining) = Duration::from_millis(8).checked_sub(frame_start.elapsed()) {
+            std::thread::sleep(remaining);
+        }
+    }
+}

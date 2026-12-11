@@ -6,3 +6,12 @@ license-file = "LICENSE"
 description = "Minimal platformer movement and atmosphere laboratory"
 
 [dependencies]
+
+[features]
+default = []
+native = []
+
+[[bin]]
+name = "platformer-lab"
+path = "src/main.rs"
+required-features = ["native"]

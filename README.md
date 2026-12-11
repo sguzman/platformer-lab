@@ -22,13 +22,13 @@ The first milestone is one playable room. No combat, inventory, economy, craftin
 
 ## Development
 
-Rust, a dependency-free movement experiment, native Linux first. Renderer and audio backend selection is deferred to the first playable room; no engine commitment yet.
+Rust, a dependency-free movement core and optional SDL2 native test room. Native Linux first. No general-purpose engine or audio backend commitment.
 
 ```sh
 cargo test --locked
 ```
 
-Use the pinned development environment in [tooling notes](docs/TOOLING.md) when working locally. This initial crate is headless, not a game executable. CI validates the bootstrap on push.
+Use the pinned development environment in [tooling notes](docs/TOOLING.md) when working locally. The headless core runs without SDL2; the native prototype is launched with `bash scripts/playtest.sh` (Nix, host verification pending). A/D or arrows, Space, R to reset, Escape to close. Prototype art and geometry are non-canonical. CI validates both paths.
 
 ## License
 

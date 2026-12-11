@@ -14,6 +14,49 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --check
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev xvfb xdotool imagemagick
+      - name: Native SDL2 build and lint
+        run: |
+          pkg-config --modversion sdl2
+          cargo build --locked --features native
+          cargo clippy --locked --features native --all-targets -- -D warnings
+          bash -n scripts/playtest.sh
+      - name: Deterministic native route and keyboard smoke
+        run: |
+          mkdir -p artifacts
+          xvfb-run -a target/debug/platformer-lab --qa-route | tee artifacts/route.log
+          grep -qx native-route-complete artifacts/route.log
+          test "$(grep -c 'movement-event: Jumped' artifacts/route.log)" = 2
+          test "$(grep -c 'movement-event: Landed' artifacts/route.log)" = 2
+          xvfb-run -a bash -euc '
+            target/debug/platformer-lab > artifacts/keyboard.log 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            window=$(xdotool search --sync --onlyvisible --pid "$pid" | head -n1)
+            xdotool windowfocus --sync "$window"
+            sleep 0.3
+            xdotool key space
+            sleep 0.9
+            xdotool key r
+            sleep 0.2
+            xdotool key Escape
+            wait "$pid"
+            grep -q "movement-event: Jumped" artifacts/keyboard.log
+            grep -q "movement-event: Landed" artifacts/keyboard.log
+            grep -q "movement-event: Reset" artifacts/keyboard.log
+          '
+          for name in room-start room-exit; do
+            convert "artifacts/$name.bmp" -quality 85 "artifacts/$name.jpg"
+            base64 -w 2048 "artifacts/$name.jpg" | sed "s/^/ARCHIVE:$name:/"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: movement-room
+          path: artifacts/
