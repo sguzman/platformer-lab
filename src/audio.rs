@@ -104,8 +104,7 @@ impl Mixer {
             }
             let t = (self.clock % (RATE * 40)) as f32 / RATE as f32;
             // Quiet pitched resonance, not broadband static. Loop-periodic.
-            let ambience = 0.012 * (TAU * 65.0 * t).sin()
-                * (0.6 + 0.4 * (TAU * t / 20.0).sin());
+            let ambience = 0.012 * (TAU * 65.0 * t).sin() * (0.6 + 0.4 * (TAU * t / 20.0).sin());
             let effect = match self.cue {
                 Some((cue, age)) => match cue_sample(cue, age) {
                     Some(v) => {
@@ -160,7 +159,10 @@ impl Audio {
             eprintln!("audio: soundtrack candidates unavailable; effects only");
         }
         let open = unsafe { pl_audio_open() != 0 };
-        println!("audio-device: {}", if open { "ready" } else { "unavailable" });
+        println!(
+            "audio-device: {}",
+            if open { "ready" } else { "unavailable" }
+        );
         Self {
             mixer: Mixer::new(tracks),
             open,
@@ -253,7 +255,14 @@ pub fn qa() {
         mixer.fill(&mut output);
     }
     assert!(output.iter().all(|v| *v == 0));
-    for cue in [Cue::Step, Cue::Jump, Cue::Land, Cue::Reset, Cue::Exit, Cue::Menu] {
+    for cue in [
+        Cue::Step,
+        Cue::Jump,
+        Cue::Land,
+        Cue::Reset,
+        Cue::Exit,
+        Cue::Menu,
+    ] {
         assert_eq!(cue_sample(cue, 0), Some(0.0));
         assert!(cue_sample(cue, 100).is_some());
         assert!(cue_sample(cue, RATE).is_none());

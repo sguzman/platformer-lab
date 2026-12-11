@@ -39,3 +39,6 @@ CI 48701196328 passed native menu tests and keyboard traversal/settings/pause sm
 
 ## P04 settings lint correction
 CI 48701659089 headless passed; native build passed but Clippy rejected nested if in settings save. Converted to let-chain without suppressing lint. Mouse/persistence smoke skipped, not yet verified. Next inspect re-run and menu captures.
+
+## P04 mouse and persistence verified / final technical gate
+CI 48702339628 passed native compile/lint, menu state tests, keyboard route, real mouse selection and volume change, settings reload, dummy audio device. Inspected and archived title/settings/pause native captures; readable pixel typography, clear focus, no visible overlap; provisional art. Restored strict fmt via exact CI output. Added virtual SDL controller integration test and missing-audio-driver fallback smoke; new CI pending. Added single consolidated owner playtest guide. Physical controller, Linux Nix launch and subjective listening/visual quality remain owner QA. No further features planned before owner gate. Next verify new CI and record result; request one playtest.

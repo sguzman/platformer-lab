@@ -175,7 +175,9 @@ fn main() {
                 let event = room.step(Input { axis, jump, reset });
                 report(event);
                 audio.event(event);
-                audio.movement(room.player.grounded && room.player.vx.abs() > 20.0 && !room.complete);
+                audio.movement(
+                    room.player.grounded && room.player.vx.abs() > 20.0 && !room.complete,
+                );
                 sim_time += DT;
                 jump = false;
                 reset = false;
