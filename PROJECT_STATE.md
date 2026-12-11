@@ -156,3 +156,6 @@ P15 strict CI 48884044281 passed. Refined existing bridge instrument, plinth, st
 
 ## P16 technical technology gate complete
 CI 48885144324 passed both jobs, including native discovery/recovery/deployment/retraction fixture, audio cue sample regression, baseline vs assisted route (452 ticks each, 2 vs 1 jumps), launcher and all previous gameplay regressions. Inspected three actual native captures: carried gold accent and deck/supports visible; discovery and console partially obscured by player in fixture, color changes subtle at native scale. Audio audibility/satisfaction and live extended input remain unverified. Archived evidence and exact runner rustfmt; strict CI pending. Next P17 integrated verification and targeted owner review, no further features. No owner action yet.
+
+## P17 — integrated review verification started
+P16 strict CI 48886425792 passed. Added separate live extended keyboard/mouse smoke derived from passing original route, with known left boundary start in Vista, three terrace jumps, transition/repair assertions and four total jumps. Timing-based test is pending and may need adjustment; no runtime changes. Added explicit owner playtest route and noteworthy visual/audio triggers in docs/SECOND_PLAYTEST.md. Next verify live CI and inspect results, then stop at owner gate. No owner action yet.

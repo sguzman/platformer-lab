@@ -292,6 +292,97 @@ jobs:
             grep -qx "opening-interaction: Repaired acquired=true deployed=true" artifacts/opening-live.log
             ! grep -qx "movement-event: Reset" artifacts/opening-live.log
           '
+      - name: Live extended opening keyboard and mouse smoke
+        run: |
+          xvfb-run -a bash -euc '
+            PL_SETTINGS_PATH=artifacts/extended-settings SDL_AUDIODRIVER=dummy target/debug/platformer-lab --extended-opening > artifacts/extended-live.log 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            window=$(xdotool search --sync --onlyvisible --pid "$pid" | head -n1)
+            xdotool windowfocus --sync "$window"
+            sleep 0.4
+            xdotool key Return
+            sleep 0.3
+            xdotool keydown d
+            sleep 0.7
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool mousemove --window "$window" 480 365 click 1
+            sleep 0.2
+            xdotool keydown d
+            sleep 1.23
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool keydown d
+            sleep 1.82
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool keydown d
+            sleep 0.74
+            xdotool key space
+            sleep 0.98
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool keydown d
+            sleep 0.25
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool keydown d
+            sleep 1.9
+            xdotool keyup d
+            sleep 0.2
+            grep -qx "opening-beat-live: Vista" artifacts/extended-live.log
+            # Return to the left boundary of the new room for a known start.
+            xdotool keydown a
+            sleep 1.2
+            xdotool keyup a
+            sleep 0.2
+            xdotool keydown d
+            sleep 1.06
+            xdotool key space
+            sleep 1.14
+            xdotool key space
+            sleep 1.05
+            xdotool key space
+            sleep 0.95
+            xdotool keyup d
+            sleep 0.3
+            grep -qx "opening-beat-live: Return" artifacts/extended-live.log
+            xdotool keydown a
+            sleep 1.45
+            xdotool keyup a
+            sleep 0.2
+            xdotool key e
+            sleep 0.3
+            xdotool key Escape
+            sleep 0.2
+            xdotool key Up Return
+            sleep 0.2
+            xdotool key Escape
+            wait "$pid"
+            cat artifacts/extended-live.log
+            grep -qx "opening-interaction: Friction acquired=false deployed=false" artifacts/extended-live.log
+            grep -qx "opening-interaction: Request acquired=false deployed=false" artifacts/extended-live.log
+            grep -qx "opening-interaction: Ready acquired=false deployed=false" artifacts/extended-live.log
+            grep -qx "opening-interaction: Travel acquired=false deployed=false" artifacts/extended-live.log
+            grep -qx "opening-interaction: Travel acquired=true deployed=false" artifacts/extended-live.log
+            grep -qx "opening-interaction: Travel acquired=true deployed=true" artifacts/extended-live.log
+            grep -qx "opening-beat-live: Return" artifacts/extended-live.log
+            grep -qx "opening-interaction: Repaired acquired=true deployed=true" artifacts/extended-live.log
+            grep -qx "opening-beat-live: Vista" artifacts/extended-live.log
+            test "$(grep -c "^movement-event: Jumped$" artifacts/extended-live.log)" = 4
+            ! grep -qx "movement-event: Reset" artifacts/extended-live.log
+          '
       - name: Native character presentation
         run: |
           PL_VIEWPORT=1920x1080 xvfb-run -a -s "-screen 0 1920x1080x24" target/debug/platformer-lab --qa-character | tee artifacts/character.log
