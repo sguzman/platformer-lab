@@ -204,7 +204,11 @@ fn main() {
             }
             menu::Action::None => {}
         }
-        audio.scene(if menu.title_music() { audio::Music::Title } else { traversal_music });
+        audio.scene(if menu.title_music() {
+            audio::Music::Title
+        } else {
+            traversal_music
+        });
         let elapsed = (frame_start - last).as_secs_f32().min(0.1);
         last = frame_start;
         if menu.screen != previous {

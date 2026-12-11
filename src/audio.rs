@@ -16,10 +16,24 @@ const RATE: usize = 24_000;
 const BLOCK: usize = 512;
 const TRACKS: usize = 6;
 const FADE_FRAMES: usize = RATE * 2;
-const TRACK_NAMES: [&str; TRACKS] = ["title", "traversal", "ambient", "brooding", "pressure", "refuge"];
+const TRACK_NAMES: [&str; TRACKS] = [
+    "title",
+    "traversal",
+    "ambient",
+    "brooding",
+    "pressure",
+    "refuge",
+];
 
 #[derive(Clone, Copy)]
-pub enum Music { Title, Traversal, Ambient, Brooding, Pressure, Refuge }
+pub enum Music {
+    Title,
+    Traversal,
+    Ambient,
+    Brooding,
+    Pressure,
+    Refuge,
+}
 
 unsafe extern "C" {
     fn pl_audio_open() -> i32;
@@ -155,13 +169,20 @@ impl Mixer {
                 None => 0.0,
             };
             for (channel, value) in frame.iter_mut().enumerate() {
-                let music: f32 = self.tracks.iter().zip(self.pos).zip(self.weights)
+                let music: f32 = self
+                    .tracks
+                    .iter()
+                    .zip(self.pos)
+                    .zip(self.weights)
                     .filter(|(_, weight)| *weight > 0.0)
-                    .map(|((track, pos), weight)| track.get(pos).map_or(0.0, |s| f32::from(s[channel]) / 32768.0) * weight)
+                    .map(|((track, pos), weight)| {
+                        track
+                            .get(pos)
+                            .map_or(0.0, |s| f32::from(s[channel]) / 32768.0)
+                            * weight
+                    })
                     .sum();
-                let v = self.gains[0] * music
-                    + self.gains[1] * ambience
-                    + self.gains[2] * effect;
+                let v = self.gains[0] * music + self.gains[1] * ambience + self.gains[2] * effect;
                 *value = (v.clamp(-1.0, 1.0) * 32767.0).round() as i16;
             }
             for i in 0..TRACKS {
@@ -222,7 +243,8 @@ impl Audio {
         let root = std::env::var_os("PL_AUDIO_DIR")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| "target/audio-studies".into());
-        let tracks = TRACK_NAMES.map(|name| wave(&root.join(format!("{name}-study.wav"))).unwrap_or_default());
+        let tracks = TRACK_NAMES
+            .map(|name| wave(&root.join(format!("{name}-study.wav"))).unwrap_or_default());
         if tracks.iter().any(Vec::is_empty) {
             eprintln!("audio: soundtrack candidates unavailable; effects only");
         }
@@ -313,14 +335,25 @@ impl Drop for Audio {
 }
 
 pub fn qa() {
-    let mut mixer = Mixer::new(std::array::from_fn(|i| vec![[1000 + i as i16 * 1000, -1000 - i as i16 * 1000]; 11]));
+    let mut mixer = Mixer::new(std::array::from_fn(|i| {
+        vec![[1000 + i as i16 * 1000, -1000 - i as i16 * 1000]; 11]
+    }));
     mixer.levels = [100, 0, 0];
     let mut output = [0i16; BLOCK * 2];
-    for _ in 0..100 { mixer.fill(&mut output); }
+    for _ in 0..100 {
+        mixer.fill(&mut output);
+    }
     assert!((990..=1000).contains(&output[0]));
-    for mode in [Music::Traversal, Music::Ambient, Music::Brooding, Music::Pressure, Music::Refuge, Music::Title] {
+    for mode in [
+        Music::Traversal,
+        Music::Ambient,
+        Music::Brooding,
+        Music::Pressure,
+        Music::Refuge,
+        Music::Title,
+    ] {
         mixer.select(mode);
-        let mut prev = output[output.len()-2];
+        let mut prev = output[output.len() - 2];
         for _ in 0..100 {
             mixer.fill(&mut output);
             for frame in output.as_chunks::<2>().0 {
@@ -330,16 +363,18 @@ pub fn qa() {
             assert!((mixer.weights.iter().sum::<f32>() - 1.0).abs() < 0.0001);
         }
         let target = 1000 + mode as i16 * 1000;
-        assert!((target-2..=target).contains(&output[0]));
+        assert!((target - 2..=target).contains(&output[0]));
     }
     mixer.select(Music::Pressure);
     mixer.fill(&mut output);
-    let previous = output[output.len()-2];
+    let previous = output[output.len() - 2];
     mixer.select(Music::Refuge);
     mixer.fill(&mut output);
     assert!((i32::from(output[0]) - i32::from(previous)).abs() <= 2);
     mixer.levels = [0; 3];
-    for _ in 0..20 { mixer.fill(&mut output); }
+    for _ in 0..20 {
+        mixer.fill(&mut output);
+    }
     assert!(output.iter().all(|v| *v == 0));
     println!("audio-mode-transition-qa-passed");
     for cue in [
