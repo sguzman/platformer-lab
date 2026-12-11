@@ -23,4 +23,4 @@ Use **extended-opening**, not the old opening. A/D or arrows move; Space jumps; 
 
 Optional: deliberately fall in cobalt room; expect local restart, not village restart. Switch workspace during music to assess audio continuity. Physical controller optional. Report skipped items as untested. No need to repeat old standalone modes. Feedback: clarity, control feel, atmosphere/scale, music contrast and audio continuity, tool feedback, dialogue and any bugs. Art, story and devices remain provisional. No further features after gate without authorization.
 
-Live extended automation pending; existing P12–P16 technical evidence is in docs/evidence.
+Final [CI 48895634077](https://github.com/sguzman/platformer-lab/actions/runs/48895634077) passed strict formatting and full live extended keyboard/mouse route through repair without reset. Existing P12–P16 technical evidence is in docs/evidence. Desktop and subjective review remain required; stop here.

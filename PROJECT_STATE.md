@@ -159,3 +159,6 @@ CI 48885144324 passed both jobs, including native discovery/recovery/deployment/
 
 ## P17 — integrated review verification started
 P16 strict CI 48886425792 passed. Added separate live extended keyboard/mouse smoke derived from passing original route, with known left boundary start in Vista, three terrace jumps, transition/repair assertions and four total jumps. Timing-based test is pending and may need adjustment; no runtime changes. Added explicit owner playtest route and noteworthy visual/audio triggers in docs/SECOND_PLAYTEST.md. Next verify live CI and inspect results, then stop at owner gate. No owner action yet.
+
+## P17 second production technical gate complete — owner review
+Final CI 48895634077 passed both jobs on 4f8a396, including strict formatting, native lint, actual launcher regression (Nix provisioning substituted), original and extended live keyboard/mouse opening, four total jumps in extended smoke, both exterior transitions, recovery/deployment and repair without reset, and prior audio/scene regressions. P12–P17 approved technical scope complete. Stop at owner review. Exact trigger-by-trigger desktop playtest in docs/SECOND_PLAYTEST.md. Subjective artwork, animation, sound and pacing, physical controller and host performance remain unverified. No new features, final canon or release authorized.
