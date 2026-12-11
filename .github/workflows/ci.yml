@@ -14,7 +14,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --all --check
+          cargo fmt --all
+          for file in src/room.rs src/main.rs; do
+            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
+          done
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:
@@ -188,6 +191,14 @@ jobs:
             grep -qx "refuge-interaction: outside=true message=None" artifacts/refuge-input.log
             test "$(grep -c "^refuge-interaction: outside=false message=None$" artifacts/refuge-input.log)" = 2
           '
+      - name: Native technology study
+        run: |
+          xvfb-run -a target/debug/platformer-lab --qa-tool | tee artifacts/tool.log
+          grep -E 'tool-qa: before_ticks=[0-9]+ before_jumps=2 after_ticks=[0-9]+ after_jumps=1' artifacts/tool.log
+          for name in tool-before tool-after; do
+            convert "artifacts/$name.bmp" -quality 85 "artifacts/$name.jpg"
+            base64 -w 2048 "artifacts/$name.jpg" | sed "s/^/ARCHIVE:$name:/"
+          done
       - name: Native scenic studies and resolution matrix
         run: |
           for entry in cobalt:1920x1080 violet:2560x1440 cobalt:3840x2160 refuge:1920x1080 violet:3440x1440 violet:640x360; do

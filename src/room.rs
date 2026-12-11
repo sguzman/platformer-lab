@@ -30,6 +30,8 @@ pub const SOLIDS: [Rect; 3] = [
     Rect::new(320.0, 420.0, 230.0, 120.0),
     Rect::new(615.0, 440.0, 345.0, 100.0),
 ];
+pub const BRIDGE: Rect = Rect::new(550.0, 440.0, 65.0, 100.0);
+pub const TOOL_X: f32 = 455.0;
 pub const EXIT: Rect = Rect::new(894.0, 396.0, 30.0, 44.0);
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -72,6 +74,10 @@ fn vertical_overlap(p: &Player, r: Rect) -> bool {
 
 impl Room {
     pub fn step(&mut self, input: Input) -> Event {
+        self.step_with_bridge(input, false)
+    }
+
+    pub fn step_with_bridge(&mut self, input: Input, deployed: bool) -> Event {
         if input.reset {
             *self = Self::default();
             return Event::Reset;
@@ -95,7 +101,7 @@ impl Room {
         if (p.x == HALF_WIDTH && p.vx < 0.0) || (p.x == WIDTH - HALF_WIDTH && p.vx > 0.0) {
             p.vx = 0.0;
         }
-        for r in SOLIDS {
+        for r in SOLIDS.into_iter().chain(deployed.then_some(BRIDGE)) {
             if vertical_overlap(p, r) && horizontal_overlap(p, r) {
                 if old_x + HALF_WIDTH <= r.x {
                     p.x = r.x - HALF_WIDTH;
@@ -113,7 +119,7 @@ impl Room {
         let next_y = old_y + p.vy * DT;
         p.y = next_y;
         p.grounded = false;
-        for r in SOLIDS {
+        for r in SOLIDS.into_iter().chain(deployed.then_some(BRIDGE)) {
             if !horizontal_overlap(p, r) {
                 continue;
             }
@@ -148,6 +154,60 @@ impl Room {
     }
 }
 
+/// A bounded, reversible tool study, separate from the baseline room.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ToolStudy {
+    pub room: Room,
+    pub acquired: bool,
+    pub deployed: bool,
+}
+impl ToolStudy {
+    pub fn interact(&mut self) {
+        let p = self.room.player;
+        if !p.grounded || self.room.complete {
+            return;
+        }
+        if !self.acquired && (p.x - TOOL_X).abs() <= 45.0 {
+            self.acquired = true;
+        } else if self.acquired && (470.0..=535.0).contains(&p.x) {
+            self.deployed = !self.deployed;
+        }
+    }
+    pub fn step(&mut self, input: Input) -> Event {
+        let event = self.room.step_with_bridge(input, self.deployed);
+        if event == Event::Reset {
+            *self = Self::default();
+        }
+        event
+    }
+}
+
+/// Replay the same room with or without the bridge; return ticks and jumps.
+pub fn tool_route(use_tool: bool) -> (ToolStudy, usize, usize) {
+    let mut study = ToolStudy::default();
+    let mut jumps = 0;
+    for tick in 1..=1200 {
+        let p = study.room.player;
+        if use_tool && !study.acquired && p.grounded && (p.x - TOOL_X).abs() <= 45.0 {
+            study.interact();
+        }
+        if use_tool && study.acquired && !study.deployed && p.grounded && (470.0..=535.0).contains(&p.x) {
+            study.interact();
+        }
+        let mut input = test_route(&study.room);
+        if study.deployed && p.x > 470.0 {
+            input.jump = false;
+        }
+        let event = study.step(input);
+        jumps += usize::from(event == Event::Jumped);
+        if event == Event::ReachedExit {
+            return (study, tick, jumps);
+        }
+        assert_ne!(event, Event::Reset);
+    }
+    panic!("tool route did not finish");
+}
+
 /// Deterministic QA input for this specific test geometry, not a gameplay bot.
 pub fn test_route(room: &Room) -> Input {
     let p = room.player;
@@ -161,6 +221,36 @@ pub fn test_route(room: &Room) -> Input {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bridge_reduces_required_jumps_and_resets() {
+        let (baseline, _, before) = tool_route(false);
+        let (mut assisted, _, after) = tool_route(true);
+        assert!(baseline.room.complete && assisted.room.complete);
+        assert_eq!((before, after), (2, 1));
+        assert!(assisted.acquired && assisted.deployed);
+        assisted.step(Input { reset: true, ..Input::default() });
+        assert_eq!(assisted, ToolStudy::default());
+    }
+
+    #[test]
+    fn bridge_is_reversible_only_at_safe_console() {
+        let mut s = ToolStudy::default();
+        s.interact();
+        assert!(!s.acquired);
+        s.room.player = Player::on_floor(TOOL_X, 420.0);
+        s.interact();
+        assert!(s.acquired);
+        s.room.player = Player::on_floor(500.0, 420.0);
+        s.interact();
+        assert!(s.deployed);
+        s.room.player = Player::on_floor(580.0, 440.0);
+        s.interact();
+        assert!(s.deployed);
+        s.room.player = Player::on_floor(500.0, 420.0);
+        s.interact();
+        assert!(!s.deployed);
+    }
 
     #[test]
     fn two_jumps_reach_exit_and_replay_exactly() {

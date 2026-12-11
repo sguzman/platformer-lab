@@ -96,3 +96,6 @@ CI 48813518279 headless and native passed, including safe refuge roundtrip and r
 
 ## P09 technical communal gate complete
 CI 48814364109 passed both jobs including real keyboard/mouse interaction, virtual SDL X mapping, safe floor and native roundtrip, all existing regressions. Inspected three actual captures: warm lit village contrasts clearly with cobalt threshold; interaction text readable but large panels obscure some architecture. Original geometric art and minimal dialogue remain provisional; subjective review batched P11. Archived actual captures, restored exact rustfmt from runner. Next P10 one meaningful reversible tool with measured traversal benefit; no combat or inventory. No owner action.
+
+## P10 — reversible bridge tool study
+P09 final strict CI 48815294542 passed. Added optional --technology mode: recover provisional bridge tool on middle platform, deploy/retract at safe console, fill second gap, no inventory or combat. Baseline physics and geometry preserved by default; same route compares jumps and ticks, reset clears study, retraction restricted to safe console. Native before/after capture fixture and headless tests added. CI pending; exact rustfmt restoration after run. Tool choice is replaceable, not canon. Next verify and inspect, refine real interaction if needed. No owner action.

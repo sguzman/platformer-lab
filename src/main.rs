@@ -8,7 +8,7 @@ mod settings;
 use platformer_lab::{
     DT,
     refuge::{Refuge, Site},
-    room::{EXIT, Event, Input, Room, SOLIDS, test_route},
+    room::{BRIDGE, EXIT, Event, Input, Room, SOLIDS, TOOL_X, ToolStudy, test_route, tool_route},
 };
 use std::{
     ffi::{CString, c_char},
@@ -85,6 +85,28 @@ fn draw(room: &Room, time: f32, study: scenic::Study) {
     if room.complete {
         rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x78d6e580);
     }
+}
+fn draw_tool(s: &ToolStudy, time: f32) {
+    draw(&s.room, time, scenic::Study::Violet);
+    if !s.acquired {
+        rect(TOOL_X - 9.0, 400.0, 18.0, 20.0, 0xe3c47aff);
+    }
+    rect(500.0, 397.0, 12.0, 23.0, 0xb69a67ff);
+    if s.deployed {
+        rect(BRIDGE.x, BRIDGE.y, BRIDGE.w, BRIDGE.h, 0x3c3448ff);
+        rect(BRIDGE.x, BRIDGE.y, BRIDGE.w, 3.0, 0xe3c47aff);
+    }
+    let p = s.room.player;
+    scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
+    rect(12.0, 10.0, 670.0, 42.0, 0x161719e0);
+    let line = if !s.acquired {
+        "RECOVER BRIDGE TOOL - E / X NEAR DEVICE"
+    } else if s.deployed {
+        "BRIDGE DEPLOYED - E / X AT CONSOLE TO RETRACT"
+    } else {
+        "TOOL READY - E / X AT CONSOLE"
+    };
+    menu::text(22.0, 20.0, 1.7, line, 0xf4d7b5ff);
 }
 fn draw_refuge(r: &Refuge, time: f32) {
     let study = if r.outside {
@@ -190,12 +212,28 @@ fn main() {
         },
     };
     let communal = args.iter().any(|s| s == "--communal" || s == "--qa-refuge");
+    let technology = args.iter().any(|s| s == "--technology" || s == "--qa-tool");
     let qa = args.iter().any(|s| s == "--qa-route");
     let Some(display) = Display::open() else {
         std::process::exit(1);
     };
     let mut room = Room::default();
     let mut refuge = Refuge::default();
+    let mut tool = ToolStudy::default();
+    if args.iter().any(|s| s == "--qa-tool") {
+        let (_, before_ticks, before_jumps) = tool_route(false);
+        let (after, after_ticks, after_jumps) = tool_route(true);
+        assert_eq!((before_jumps, after_jumps), (2, 1));
+        draw_tool(&tool, 0.0);
+        assert!(display.capture("artifacts/tool-before.bmp"));
+        let mut shown = after;
+        shown.room.player = platformer_lab::Player::on_floor(580.0, 440.0);
+        shown.room.complete = false;
+        draw_tool(&shown, 0.0);
+        assert!(display.capture("artifacts/tool-after.bmp"));
+        println!("tool-qa: before_ticks={before_ticks} before_jumps={before_jumps} after_ticks={after_ticks} after_jumps={after_jumps}");
+        return;
+    }
     if args.iter().any(|s| s == "--qa-refuge") {
         for _ in 0..80 {
             refuge.step(Input {
@@ -299,6 +337,7 @@ fn main() {
             menu::Action::Restart => {
                 room = Room::default();
                 refuge = Refuge::default();
+                tool = ToolStudy::default();
                 sim_time = 0.0;
             }
             menu::Action::Levels(levels) => {
@@ -316,6 +355,8 @@ fn main() {
             } else {
                 audio::Music::Refuge
             }
+        } else if technology {
+            audio::Music::Brooding
         } else {
             traversal_music
         });
@@ -342,6 +383,9 @@ fn main() {
                     );
                 }
             }
+            if technology && keys & 4096 != 0 {
+                tool.interact();
+            }
             jump |= keys & 4 != 0;
             reset |= keys & 8 != 0;
             let axis = f32::from((keys & 2 != 0) as u8) - f32::from((keys & 1 != 0) as u8);
@@ -350,12 +394,14 @@ fn main() {
                 let input = Input { axis, jump, reset };
                 let event = if communal {
                     refuge.step(input)
+                } else if technology {
+                    tool.step(input)
                 } else {
                     room.step(input)
                 };
                 report(event);
                 audio.event(event);
-                let p = if communal { refuge.player } else { room.player };
+                let p = if communal { refuge.player } else if technology { tool.room.player } else { room.player };
                 audio.movement(p.grounded && p.vx.abs() > 20.0 && (communal || !room.complete));
                 sim_time += DT;
                 jump = false;
@@ -369,10 +415,12 @@ fn main() {
         }
         if communal {
             draw_refuge(&refuge, sim_time);
+        } else if technology {
+            draw_tool(&tool, sim_time);
         } else {
             draw(&room, sim_time, study);
         }
-        if !communal || menu.screen != menu::Screen::Playing {
+        if (!communal && !technology) || menu.screen != menu::Screen::Playing {
             menu::draw(&menu, audio.levels());
         }
         if menu.screen != previous && std::env::var_os("PL_MENU_QA").is_some() {

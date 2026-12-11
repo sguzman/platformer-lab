@@ -14,7 +14,7 @@ Development is deliberately bounded. Each gate is a deliverable, not a reason to
 | P07 | Scenic rendering | Distinct bold traversal compositions, refuge contrast, native high-resolution and aspect evidence | Technical studies passed (48806712509); owner art review batched |
 | P08 | Musical development | Original ambient, brooding, oppressive and warm candidates; transition checks | Technical gate passed (48809376890); listening batched |
 | P09 | Communal spaces | One safe playable refuge with minimal interaction | Technical gate passed (48814364109); owner review batched |
-| P10 | Technology progression | One useful tool study with measurable gameplay benefit | Pending |
+| P10 | Technology progression | One useful tool study with measurable gameplay benefit | Initial implementation; verification pending |
 | P11 | Opening vertical slice | Integrated opening, discovery and return; batched owner review | Pending |
 
 P01–P03 may share the same room. P02/P03 can iterate without new mechanics. P04 is the first stop gate: only after owner feedback decide whether to add a second room or stop. P05 was a documentation-only pass. Owner subsequently approved bounded P06–P11 production via continuation. See [production plan](OPENING_PRODUCTION.md). Stop at P11 owner review; no later acts or release work authorized. No release plan or commercial name is implied.
