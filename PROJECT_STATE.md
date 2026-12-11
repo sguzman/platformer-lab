@@ -123,3 +123,6 @@ Owner screenshots confirm corrected desktop launcher opens, title/settings rende
 
 ## Second production phase authorized
 Owner said continue after preliminary positive feedback and requested specific QA guidance, particularly for transitions not previously understood. Launcher correction CI 48837956860 passed; desktop launch confirmed. P11 exterior, tool, return and musical transition remain unverified by owner, not rejected. Adopt bounded P12–P17 depth-before-breadth phase described in docs/SECOND_PRODUCTION.md; next P12 character presentation. Batch owner review at P17 with exact triggers and expected behavior. No runtime changes this planning increment.
+
+## P12 — initial character presentation
+Added presentation-only layered player silhouette with idle breathing, speed/phase walk, rising/falling and 120 ms landing compression driven by existing movement events; two distinct provisional inhabitant silhouettes with subtle idle movement. No movement, collision, dialogue or canon changes. Native pose-selection unit test and five actual renderer pose fixtures at 1080p (cropped detail evidence) queued in CI, alongside existing end-to-end tests. Exact rustfmt restoration after run. Next verify and inspect actual pose evidence, refine only if necessary. Owner review remains batched P17.

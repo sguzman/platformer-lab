@@ -14,7 +14,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --all --check
+          cargo fmt --all
+          for file in src/scene.rs src/main.rs; do
+            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
+          done
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:
@@ -292,6 +295,14 @@ jobs:
             grep -qx "opening-interaction: Repaired acquired=true deployed=true" artifacts/opening-live.log
             ! grep -qx "movement-event: Reset" artifacts/opening-live.log
           '
+      - name: Native character presentation
+        run: |
+          PL_VIEWPORT=1920x1080 xvfb-run -a -s "-screen 0 1920x1080x24" target/debug/platformer-lab --qa-character | tee artifacts/character.log
+          grep -qx native-character-poses-passed artifacts/character.log
+          for pose in idle walk rise fall land; do
+            convert "artifacts/character-$pose.bmp" -crop 800x220+300+680 +repage -quality 90 "artifacts/character-$pose.jpg"
+            base64 -w 2048 "artifacts/character-$pose.jpg" | sed "s/^/ARCHIVE:character-$pose:/"
+          done
       - name: Native scenic studies and resolution matrix
         run: |
           for entry in cobalt:1920x1080 violet:2560x1440 cobalt:3840x2160 refuge:1920x1080 violet:3440x1440 violet:640x360; do

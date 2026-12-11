@@ -53,6 +53,9 @@ impl Drop for Display {
         unsafe { pl_close() }
     }
 }
+thread_local! {
+    static LANDING: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
+}
 fn rect(x: f32, y: f32, w: f32, h: f32, color: u32) {
     unsafe { pl_rect(x, y, w, h, color) }
 }
@@ -82,7 +85,7 @@ fn draw(room: &Room, time: f32, study: scenic::Study) {
     rect(EXIT.x + 2.0, EXIT.y + 2.0, 2.0, EXIT.h - 2.0, 0x78d6e5b0);
     rect(EXIT.x + 2.0, EXIT.y + 2.0, EXIT.w - 4.0, 2.0, 0x78d6e5ff);
     let p = room.player;
-    scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
+    scene::player(rect, p, time, LANDING.with(|v| v.get()));
     if room.complete {
         rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x78d6e580);
     }
@@ -98,7 +101,7 @@ fn draw_tool(s: &ToolStudy, time: f32) {
         rect(BRIDGE.x, BRIDGE.y, BRIDGE.w, 3.0, 0xe3c47aff);
     }
     let p = s.room.player;
-    scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
+    scene::player(rect, p, time, LANDING.with(|v| v.get()));
     rect(12.0, 10.0, 670.0, 42.0, 0x161719e0);
     let line = if !s.acquired {
         "RECOVER BRIDGE TOOL - E / X NEAR DEVICE"
@@ -128,16 +131,14 @@ fn draw_refuge_world(r: &Refuge, time: f32) {
     rect(0.0, 440.0, 960.0, 2.0, edge);
     rect(0.0, 442.0, 960.0, 7.0, face);
     if !r.outside {
-        for (x, color) in [(220.0, 0xe8b884ff), (490.0, 0xd7a777ff)] {
-            rect(x - 4.0, 414.0, 8.0, 7.0, color);
-            rect(x - 6.0, 421.0, 12.0, 19.0, color);
-        }
+        scene::inhabitant(rect, 220.0, 440.0, time, false);
+        scene::inhabitant(rect, 490.0, 440.0, time, true);
     }
     let gate = r.site_x(Site::Gate);
     rect(gate - 16.0, 394.0, 32.0, 46.0, 0x513e35ff);
     rect(gate - 13.0, 397.0, 26.0, 43.0, 0xd9a56b90);
     let p = r.player;
-    scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
+    scene::player(rect, p, time, LANDING.with(|v| v.get()));
 }
 fn draw_refuge(r: &Refuge, time: f32) {
     draw_refuge_world(r, time);
@@ -203,7 +204,7 @@ fn draw_opening(o: &Opening, time: f32) {
             rect(523.0, 430.0, 30.0, 7.0, 0x75b6c7ff);
         }
         let p = o.refuge.player;
-        scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
+        scene::player(rect, p, time, LANDING.with(|v| v.get()));
         let (first, second) = match o.beat {
             Beat::Home => ("HOME", "FIND THE WORKER BY THE LEFT HOUSE"),
             Beat::Friction => (
@@ -369,6 +370,28 @@ fn main() {
         println!("native-refuge-roundtrip-passed");
         return;
     }
+    if args.iter().any(|s| s == "--qa-character") {
+        // Actual renderer pose fixtures, not gameplay replay frames.
+        for (name, vx, vy, grounded, landing, time) in [
+            ("idle", 0.0, 0.0, true, 0.0, 0.0),
+            ("walk", 220.0, 0.0, true, 0.0, 0.08),
+            ("rise", 220.0, -300.0, false, 0.0, 0.0),
+            ("fall", -220.0, 300.0, false, 0.0, 0.0),
+            ("land", 100.0, 0.0, true, 0.12, 0.0),
+        ] {
+            let mut r = Refuge::default();
+            r.player.x = 350.0;
+            r.player.vx = vx;
+            r.player.vy = vy;
+            r.player.grounded = grounded;
+            if !grounded { r.player.y -= 50.0; }
+            LANDING.with(|v| v.set(landing));
+            draw_refuge_world(&r, time);
+            assert!(display.capture(&format!("artifacts/character-{name}.bmp")));
+        }
+        println!("native-character-poses-passed");
+        return;
+    }
     if args.iter().any(|s| s == "--qa-scenic") {
         draw(&room, 0.0, study);
         assert!(display.capture("artifacts/scenic.bmp"));
@@ -441,6 +464,7 @@ fn main() {
                 tool = ToolStudy::default();
                 opening = Opening::default();
                 sim_time = 0.0;
+                LANDING.with(|v| v.set(0.0));
             }
             menu::Action::Levels(levels) => {
                 audio.set_levels(levels);
@@ -541,6 +565,7 @@ fn main() {
                     room.player
                 };
                 audio.movement(p.grounded && p.vx.abs() > 20.0 && (communal || !room.complete));
+                LANDING.with(|v| v.set(if event == Event::Landed { 0.12 } else if event == Event::Reset { 0.0 } else { (v.get() - DT).max(0.0) }));
                 sim_time += DT;
                 jump = false;
                 reset = false;
