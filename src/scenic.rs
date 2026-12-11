@@ -53,7 +53,7 @@ fn arc(tri: TriFn, center: Point, radius: (f32, f32), thickness: f32, start: f32
         quad(tri, point(a, 0.0), point(b, 0.0), point(b, thickness), point(a, thickness), color);
     }
 }
-fn cobalt(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
+fn cobalt(_rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
     let far = (x - 480.0) * 0.018;
     let near = (x - 480.0) * 0.05;
     grad(0.0, 0.0, 960.0, 540.0, 0x101b53ff, 0x83c9efff);
@@ -79,7 +79,6 @@ fn cobalt(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
         tri((533.0-far-s, 0.0), (550.0-far+s, 0.0), (380.0-far-s, 440.0), 0xc5edff03);
     }
     grad(0.0, 265.0, 960.0, 175.0, 0x8ec8ee00, 0x80bde66e);
-    rect(432.0-far, 311.0, 94.0, 2.0, 0xd4edff90);
     grad(0.0, 420.0, 960.0, 120.0, 0x080e2300, 0x080e23ff);
 }
 fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
@@ -110,7 +109,6 @@ fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
         }
     }
     grad(0.0, 276.0, 960.0, 154.0, 0xf0b2db00, 0xe9a5d970);
-    rect(445.0-far, 352.0, 94.0, 1.0, 0xffd9e7a0);
     grad(0.0, 420.0, 960.0, 120.0, 0x170d2600, 0x170d26ff);
 }
 fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn) {
@@ -119,23 +117,45 @@ fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn) {
     ridge(tri, &[(-100.0, 260.0), (80.0, 215.0), (193.0, 250.0), (352.0, 211.0), (500.0, 285.0), (650.0, 220.0), (810.0, 263.0), (1050.0, 203.0)], 0.0, 540.0, 0x89645fff);
     grad(0.0, 210.0, 960.0, 225.0, 0xe7bc8a00, 0xe7bc8a65);
     // Original shelter forms on an intentionally non-canonical composition study.
-    for (x,w,h) in [(35.0,147.0,103.0),(193.0,111.0,82.0),(365.0,191.0,114.0),(604.0,135.0,84.0),(755.0,161.0,108.0)] {
+    for (x,w,h,roof,windows) in [(30.0,152.0,128.0,0,3),(195.0,105.0,72.0,1,1),(359.0,205.0,106.0,2,3),(604.0,126.0,78.0,1,2),(762.0,159.0,116.0,0,2)] {
         let y=440.0-h;
-        rect(x,y,w,h,0x593d42ff);
+        grad(x,y,w,h,0x76504aff,0x49313eff);
         rect(x+w*0.72,y,w*0.28,h,0x3b2b37ff);
-        tri((x-11.0,y),(x+w*0.50,y-47.0),(x+w+11.0,y),0x352733ff);
-        tri((x-11.0,y),(x+w*0.50,y-47.0),(x+w*0.48,y),0x68464aff);
+        match roof {
+            0 => {
+                tri((x-11.0,y),(x+w*0.40,y-47.0),(x+w+11.0,y),0x352733ff);
+                tri((x-11.0,y),(x+w*0.40,y-47.0),(x+w*0.39,y),0x81514aff);
+                rect(x+w*0.65,y-48.0,9.0,40.0,0x49313eff);
+            }
+            1 => {
+                quad(tri,(x-8.0,y-17.0),(x+w+9.0,y-30.0),(x+w+9.0,y),(x-8.0,y),0x3d2c36ff);
+            }
+            _ => {
+                quad(tri,(x-13.0,y),(x+22.0,y-32.0),(x+w-36.0,y-32.0),(x+w+13.0,y),0x634149ff);
+                rect(x-16.0,y-2.0,w+32.0,8.0,0x362733ff);
+            }
+        }
         rect(x-9.0,y-1.0,w+18.0,2.0,0xf3c08a80);
-        for j in 0..2 {
-            let wx=x+18.0+j as f32*34.0;
-            grad(wx-12.0,y+15.0,43.0,43.0,0xffba6418,0xffba6400);
-            rect(wx,y+28.0,17.0,20.0,0xffd798ff);
-            rect(wx+8.0,y+28.0,1.0,20.0,0x916044ff);
-            rect(wx,y+37.0,17.0,1.0,0x916044ff);
+        for j in 0..windows {
+            let wx=x+15.0+j as f32*33.0;
+            grad(wx-10.0,y+12.0,38.0,49.0,0xffba6424,0xffba6400);
+            rect(wx,y+24.0,17.0,20.0,0xffd798ff);
+            rect(wx+8.0,y+24.0,1.0,20.0,0x916044ff);
+            rect(wx,y+33.0,17.0,1.0,0x916044ff);
         }
         rect(x+w-35.0,400.0,19.0,40.0,0x2e242fff);
         rect(x+w-32.0,404.0,2.0,36.0,0xd69b6890);
     }
+    // A central covered gathering space: architectural study, not interaction.
+    grad(378.0,370.0,164.0,50.0,0xffc0782e,0xffc07800);
+    rect(383.0,373.0,150.0,5.0,0x302430ff);
+    for x in [385.0, 528.0] {
+        rect(x,378.0,4.0,42.0,0x3c2b37ff);
+    }
+    rect(427.0,398.0,60.0,4.0,0xe1ac75ff);
+    rect(432.0,402.0,3.0,18.0,0x49313eff);
+    rect(479.0,402.0,3.0,18.0,0x49313eff);
+    rect(455.0,382.0,6.0,9.0,0xffe3a5ff);
     for (x,y) in [(325.0,376.0),(574.0,382.0),(742.0,368.0)] {
         rect(x,y,2.0,64.0,0x362831ff);
         grad(x-24.0,y-4.0,50.0,58.0,0xffc77c20,0xffc77c00);

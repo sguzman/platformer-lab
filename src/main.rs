@@ -55,7 +55,7 @@ fn rect(x: f32, y: f32, w: f32, h: f32, color: u32) {
     unsafe { pl_rect(x, y, w, h, color) }
 }
 fn draw(room: &Room, time: f32, study: scenic::Study) {
-    unsafe { pl_clear(0x13212eff) }
+    unsafe { pl_clear(0x000000ff) }
     scenic::background(
         study,
         rect,

@@ -132,8 +132,17 @@ int pl_capture(const char *path) {
     if (SDL_GetRendererOutputSize(renderer, &w, &h) != 0) return 0;
     SDL_Surface *surface = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
     if (!surface) return 0;
-    int ok = SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_RGBA32, surface->pixels,
-                                  surface->pitch) == 0 && SDL_SaveBMP(surface, path) == 0;
+    /* Flush the logical viewport draws, then read the entire physical backbuffer.
+       A NULL read rectangle otherwise clips to the logical viewport and packs
+       its pixels at the beginning of the destination surface. */
+    int lw, lh;
+    SDL_RenderGetLogicalSize(renderer, &lw, &lh);
+    int ok = SDL_RenderFlush(renderer) == 0 &&
+             SDL_RenderSetLogicalSize(renderer, 0, 0) == 0 &&
+             SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_RGBA32, surface->pixels,
+                                  surface->pitch) == 0;
+    if (SDL_RenderSetLogicalSize(renderer, lw, lh) != 0) ok = 0;
+    if (ok) ok = SDL_SaveBMP(surface, path) == 0;
     SDL_FreeSurface(surface);
     return ok;
 }
