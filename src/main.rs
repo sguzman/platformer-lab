@@ -181,8 +181,11 @@ fn draw_refuge(r: &Refuge, time: f32) {
 fn draw_opening(o: &Opening, time: f32) {
     if o.beat == Beat::Travel {
         draw_tool(&o.tool, time);
-        rect(12.0, 55.0, 400.0, 24.0, 0x161719e0);
-        menu::text(22.0, 62.0, 1.4, "FIND PUMP PART AT FAR DOOR", 0xf4d7b5ff);
+        rect(12.0, 55.0, 760.0, 24.0, 0x161719e0);
+        menu::text(22.0, 62.0, 1.4, "A/D MOVE - SPACE JUMP - PUMP PART AT FAR DOOR", 0xf4d7b5ff);
+        // A distinct cyan component sits at the recovery doorway.
+        rect(901.0, 418.0, 16.0, 12.0, 0x83daeaff);
+        rect(905.0, 421.0, 8.0, 6.0, 0x25475bff);
     } else {
         draw_refuge_world(&o.refuge, time);
         // Replaceable pump fixture: dry basin versus actual visible flow.
@@ -193,6 +196,8 @@ fn draw_opening(o: &Opening, time: f32) {
             rect(544.0, 403.0, 4.0, 27.0, 0x96d9eaff);
             rect(523.0, 430.0, 30.0, 7.0, 0x75b6c7ff);
         }
+        let p = o.refuge.player;
+        scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
         let (first, second) = match o.beat {
             Beat::Home => ("HOME", "FIND THE WORKER BY THE LEFT HOUSE"),
             Beat::Friction => ("MC: I COULD FIX THINGS FOR US", "WORKER: TODAY WE NEED HANDS IN THE FIELD"),
@@ -477,7 +482,12 @@ fn main() {
             while accumulator >= DT {
                 let input = Input { axis, jump, reset };
                 let event = if opening_mode {
-                    opening.step(input)
+                    let previous_beat = opening.beat;
+                    let event = opening.step(input);
+                    if previous_beat != opening.beat {
+                        println!("opening-beat-live: {:?}", opening.beat);
+                    }
+                    event
                 } else if communal {
                     refuge.step(input)
                 } else if technology {

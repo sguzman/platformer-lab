@@ -1,3 +1,5 @@
 # P11 provisional opening study
 
 Run `bash scripts/playtest.sh --opening`. Existing default room and independent study flags remain unchanged. A/D or arrows, Space jump, E/Enter or controller X to interact near highlighted site; click contextual panel also supported. R resets the opening; falling resets only the traversal segment. Esc pauses. Follow the scene prompts. Water pump and worker dialogue are replaceable narrative fixtures, not canon. The recovered bridge is optional; the far doorway represents recovery of a replacement part and an abstract return journey. Return to the pump and interact to see the water flow. No lore exposition, combat, economy or later act. Automated replay and actual native captures pending; final artistic and physical hardware review reserved for owner.
+
+Initial deterministic native sequence passed CI 48822685655. Follow-up improves the visual recovery marker and controls and adds a real live keyboard/mouse test; this revision awaits CI. Controller X mapping already verified in isolation, physical controller remains untested.

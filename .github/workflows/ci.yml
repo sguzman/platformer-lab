@@ -207,6 +207,78 @@ jobs:
             convert "artifacts/opening-$beat.bmp" -quality 85 "artifacts/opening-$beat.jpg"
             base64 -w 2048 "artifacts/opening-$beat.jpg" | sed "s/^/ARCHIVE:opening-$beat:/"
           done
+      - name: Live integrated opening keyboard and mouse smoke
+        run: |
+          xvfb-run -a bash -euc '
+            PL_SETTINGS_PATH=artifacts/opening-settings SDL_AUDIODRIVER=dummy target/debug/platformer-lab --opening > artifacts/opening-live.log 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            window=$(xdotool search --sync --onlyvisible --pid "$pid" | head -n1)
+            xdotool windowfocus --sync "$window"
+            sleep 0.4
+            xdotool key Return
+            sleep 0.3
+            xdotool keydown d
+            sleep 0.7
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool mousemove --window "$window" 480 365 click 1
+            sleep 0.2
+            xdotool keydown d
+            sleep 1.23
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool keydown d
+            sleep 1.82
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool keydown d
+            sleep 0.74
+            xdotool key space
+            sleep 0.98
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool keydown d
+            sleep 0.25
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool keydown d
+            sleep 1.9
+            xdotool keyup d
+            sleep 0.2
+            xdotool keydown a
+            sleep 1.45
+            xdotool keyup a
+            sleep 0.2
+            xdotool key e
+            sleep 0.3
+            xdotool key Escape
+            sleep 0.2
+            xdotool key Up Return
+            sleep 0.2
+            xdotool key Escape
+            wait "$pid"
+            cat artifacts/opening-live.log
+            grep -qx "opening-interaction: Friction acquired=false deployed=false" artifacts/opening-live.log
+            grep -qx "opening-interaction: Request acquired=false deployed=false" artifacts/opening-live.log
+            grep -qx "opening-interaction: Ready acquired=false deployed=false" artifacts/opening-live.log
+            grep -qx "opening-interaction: Travel acquired=false deployed=false" artifacts/opening-live.log
+            grep -qx "opening-interaction: Travel acquired=true deployed=false" artifacts/opening-live.log
+            grep -qx "opening-interaction: Travel acquired=true deployed=true" artifacts/opening-live.log
+            grep -qx "opening-beat-live: Return" artifacts/opening-live.log
+            grep -qx "opening-interaction: Repaired acquired=true deployed=true" artifacts/opening-live.log
+            ! grep -qx "movement-event: Reset" artifacts/opening-live.log
+          '
       - name: Native scenic studies and resolution matrix
         run: |
           for entry in cobalt:1920x1080 violet:2560x1440 cobalt:3840x2160 refuge:1920x1080 violet:3440x1440 violet:640x360; do
