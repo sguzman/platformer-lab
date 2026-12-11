@@ -43,14 +43,32 @@ fn ridge(tri: TriFn, points: &[Point], shift: f32, bottom: f32, color: u32) {
         quad(tri, a, b, (b.0, bottom), (a.0, bottom), color);
     }
 }
-fn arc(tri: TriFn, center: Point, radius: (f32, f32), thickness: f32, start: f32, end: f32, color: u32) {
+fn arc(
+    tri: TriFn,
+    center: Point,
+    radius: (f32, f32),
+    thickness: f32,
+    start: f32,
+    end: f32,
+    color: u32,
+) {
     let point = |t: f32, inset: f32| {
-        (center.0 + (radius.0 - inset) * t.cos(), center.1 + (radius.1 - inset) * t.sin())
+        (
+            center.0 + (radius.0 - inset) * t.cos(),
+            center.1 + (radius.1 - inset) * t.sin(),
+        )
     };
     for i in 0..96 {
         let a = start + (end - start) * i as f32 / 96.0;
         let b = start + (end - start) * (i + 1) as f32 / 96.0;
-        quad(tri, point(a, 0.0), point(b, 0.0), point(b, thickness), point(a, thickness), color);
+        quad(
+            tri,
+            point(a, 0.0),
+            point(b, 0.0),
+            point(b, thickness),
+            point(a, thickness),
+            color,
+        );
     }
 }
 fn cobalt(_rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
@@ -58,25 +76,101 @@ fn cobalt(_rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
     let near = (x - 480.0) * 0.05;
     grad(0.0, 0.0, 960.0, 540.0, 0x101b53ff, 0x83c9efff);
     // Distant ranges and immense converging planes, with a bright central horizon.
-    ridge(tri, &[(-100.0, 220.0), (50.0, 183.0), (116.0, 201.0), (192.0, 154.0), (250.0, 180.0), (332.0, 135.0), (405.0, 211.0), (477.0, 197.0), (555.0, 245.0), (654.0, 171.0), (719.0, 192.0), (818.0, 116.0), (903.0, 181.0), (1060.0, 148.0)], far, 540.0, 0x4c79bbff);
-    ridge(tri, &[(-100.0, 304.0), (76.0, 220.0), (148.0, 254.0), (210.0, 192.0), (300.0, 311.0), (425.0, 337.0), (560.0, 320.0), (650.0, 254.0), (715.0, 278.0), (800.0, 199.0), (1050.0, 272.0)], far * 1.8, 540.0, 0x315d9aff);
-    for (left, top, right, bottom) in [(35.0, 35.0, 195.0, 356.0), (202.0, 88.0, 289.0, 324.0), (760.0, -45.0, 920.0, 379.0)] {
+    ridge(
+        tri,
+        &[
+            (-100.0, 220.0),
+            (50.0, 183.0),
+            (116.0, 201.0),
+            (192.0, 154.0),
+            (250.0, 180.0),
+            (332.0, 135.0),
+            (405.0, 211.0),
+            (477.0, 197.0),
+            (555.0, 245.0),
+            (654.0, 171.0),
+            (719.0, 192.0),
+            (818.0, 116.0),
+            (903.0, 181.0),
+            (1060.0, 148.0),
+        ],
+        far,
+        540.0,
+        0x4c79bbff,
+    );
+    ridge(
+        tri,
+        &[
+            (-100.0, 304.0),
+            (76.0, 220.0),
+            (148.0, 254.0),
+            (210.0, 192.0),
+            (300.0, 311.0),
+            (425.0, 337.0),
+            (560.0, 320.0),
+            (650.0, 254.0),
+            (715.0, 278.0),
+            (800.0, 199.0),
+            (1050.0, 272.0),
+        ],
+        far * 1.8,
+        540.0,
+        0x315d9aff,
+    );
+    for (left, top, right, bottom) in [
+        (35.0, 35.0, 195.0, 356.0),
+        (202.0, 88.0, 289.0, 324.0),
+        (760.0, -45.0, 920.0, 379.0),
+    ] {
         let l = left - near;
         let r = right - near;
-        quad(tri, (l, top), (r, top + 28.0), (r - 31.0, bottom), (l + 45.0, bottom - 20.0), 0x162b63ff);
+        quad(
+            tri,
+            (l, top),
+            (r, top + 28.0),
+            (r - 31.0, bottom),
+            (l + 45.0, bottom - 20.0),
+            0x162b63ff,
+        );
         tri((l, top), (r, top + 28.0), (r - 31.0, bottom), 0x2855a1ff);
         for j in 1..8 {
             let t = j as f32 / 8.0;
             let ax = l + (r - l) * t;
-            quad(tri, (ax, top + 28.0*t), (ax+1.0, top+28.0*t), (ax+45.0-76.0*t, bottom-20.0+20.0*t), (ax+44.0-76.0*t, bottom-20.0+20.0*t), 0x7fb5ef36);
+            quad(
+                tri,
+                (ax, top + 28.0 * t),
+                (ax + 1.0, top + 28.0 * t),
+                (ax + 45.0 - 76.0 * t, bottom - 20.0 + 20.0 * t),
+                (ax + 44.0 - 76.0 * t, bottom - 20.0 + 20.0 * t),
+                0x7fb5ef36,
+            );
         }
     }
     // A single vast diagonal spanning form, not a repeated column wall.
-    quad(tri, (-70.0-near, -30.0), (460.0-near, -30.0), (327.0-near, 104.0), (-70.0-near, 204.0), 0x0c173dff);
-    quad(tri, (-70.0-near, 204.0), (327.0-near, 104.0), (310.0-near, 121.0), (-70.0-near, 232.0), 0x23437aff);
+    quad(
+        tri,
+        (-70.0 - near, -30.0),
+        (460.0 - near, -30.0),
+        (327.0 - near, 104.0),
+        (-70.0 - near, 204.0),
+        0x0c173dff,
+    );
+    quad(
+        tri,
+        (-70.0 - near, 204.0),
+        (327.0 - near, 104.0),
+        (310.0 - near, 121.0),
+        (-70.0 - near, 232.0),
+        0x23437aff,
+    );
     for i in 0..24 {
         let s = i as f32 * 3.0;
-        tri((533.0-far-s, 0.0), (550.0-far+s, 0.0), (380.0-far-s, 440.0), 0xc5edff03);
+        tri(
+            (533.0 - far - s, 0.0),
+            (550.0 - far + s, 0.0),
+            (380.0 - far - s, 440.0),
+            0xc5edff03,
+        );
     }
     grad(0.0, 265.0, 960.0, 175.0, 0x8ec8ee00, 0x80bde66e);
     grad(0.0, 420.0, 960.0, 120.0, 0x080e2300, 0x080e23ff);
@@ -93,19 +187,62 @@ fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
     for i in 0..17 {
         let t = -3.02 + 2.86 * i as f32 / 16.0;
         let point = |r: f32, angle: f32| (center.0 + r * angle.cos(), center.1 + r * angle.sin());
-        quad(tri, point(270.0, t), point(321.0, t), point(321.0, t+0.008), point(270.0, t+0.008), 0xe0a9ee38);
+        quad(
+            tri,
+            point(270.0, t),
+            point(321.0, t),
+            point(321.0, t + 0.008),
+            point(270.0, t + 0.008),
+            0xe0a9ee38,
+        );
     }
-    ridge(tri, &[(-90.0, 306.0), (80.0, 281.0), (190.0, 315.0), (260.0, 267.0), (370.0, 342.0), (480.0, 321.0), (580.0, 349.0), (720.0, 279.0), (815.0, 309.0), (1050.0, 231.0)], far, 540.0, 0x85519aff);
+    ridge(
+        tri,
+        &[
+            (-90.0, 306.0),
+            (80.0, 281.0),
+            (190.0, 315.0),
+            (260.0, 267.0),
+            (370.0, 342.0),
+            (480.0, 321.0),
+            (580.0, 349.0),
+            (720.0, 279.0),
+            (815.0, 309.0),
+            (1050.0, 231.0),
+        ],
+        far,
+        540.0,
+        0x85519aff,
+    );
     // Layered terrace silhouettes create a different horizontal rhythm.
-    for (a,b,top,depth) in [(-100.0, 244.0, 197.0, 26.0), (35.0, 290.0, 256.0, 20.0), (725.0, 1050.0, 142.0, 32.0), (674.0, 1050.0, 225.0, 26.0)] {
-        let l = a-mid;
-        let r = b-mid;
-        quad(tri, (l,top), (r,top), (r-20.0,top+depth), (l-15.0,top+depth), 0x754394ff);
-        quad(tri, (l-15.0,top+depth), (r-20.0,top+depth), (r-20.0,445.0), (l-15.0,445.0), 0x39204fff);
-        rect(l,top, r-l,1.0,0xd59ae6a0);
+    for (a, b, top, depth) in [
+        (-100.0, 244.0, 197.0, 26.0),
+        (35.0, 290.0, 256.0, 20.0),
+        (725.0, 1050.0, 142.0, 32.0),
+        (674.0, 1050.0, 225.0, 26.0),
+    ] {
+        let l = a - mid;
+        let r = b - mid;
+        quad(
+            tri,
+            (l, top),
+            (r, top),
+            (r - 20.0, top + depth),
+            (l - 15.0, top + depth),
+            0x754394ff,
+        );
+        quad(
+            tri,
+            (l - 15.0, top + depth),
+            (r - 20.0, top + depth),
+            (r - 20.0, 445.0),
+            (l - 15.0, 445.0),
+            0x39204fff,
+        );
+        rect(l, top, r - l, 1.0, 0xd59ae6a0);
         for i in 0..12 {
-            let p=l+(r-l)*i as f32/12.0;
-            rect(p,top+depth+10.0,1.0,52.0,0xbe83d52a);
+            let p = l + (r - l) * i as f32 / 12.0;
+            rect(p, top + depth + 10.0, 1.0, 52.0, 0xbe83d52a);
         }
     }
     grad(0.0, 276.0, 960.0, 154.0, 0xf0b2db00, 0xe9a5d970);
@@ -113,53 +250,113 @@ fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
 }
 fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn) {
     grad(0.0, 0.0, 960.0, 540.0, 0x332239ff, 0xd5a46fff);
-    ridge(tri, &[(-100.0, 185.0), (88.0, 118.0), (175.0, 168.0), (300.0, 107.0), (465.0, 227.0), (610.0, 151.0), (758.0, 190.0), (1030.0, 98.0)], 0.0, 540.0, 0x705365ff);
-    ridge(tri, &[(-100.0, 260.0), (80.0, 215.0), (193.0, 250.0), (352.0, 211.0), (500.0, 285.0), (650.0, 220.0), (810.0, 263.0), (1050.0, 203.0)], 0.0, 540.0, 0x89645fff);
+    ridge(
+        tri,
+        &[
+            (-100.0, 185.0),
+            (88.0, 118.0),
+            (175.0, 168.0),
+            (300.0, 107.0),
+            (465.0, 227.0),
+            (610.0, 151.0),
+            (758.0, 190.0),
+            (1030.0, 98.0),
+        ],
+        0.0,
+        540.0,
+        0x705365ff,
+    );
+    ridge(
+        tri,
+        &[
+            (-100.0, 260.0),
+            (80.0, 215.0),
+            (193.0, 250.0),
+            (352.0, 211.0),
+            (500.0, 285.0),
+            (650.0, 220.0),
+            (810.0, 263.0),
+            (1050.0, 203.0),
+        ],
+        0.0,
+        540.0,
+        0x89645fff,
+    );
     grad(0.0, 210.0, 960.0, 225.0, 0xe7bc8a00, 0xe7bc8a65);
     // Original shelter forms on an intentionally non-canonical composition study.
-    for (x,w,h,roof,windows) in [(30.0,152.0,128.0,0,3),(195.0,105.0,72.0,1,1),(359.0,205.0,106.0,2,3),(604.0,126.0,78.0,1,2),(762.0,159.0,116.0,0,2)] {
-        let y=440.0-h;
-        grad(x,y,w,h,0x76504aff,0x49313eff);
-        rect(x+w*0.72,y,w*0.28,h,0x3b2b37ff);
+    for (x, w, h, roof, windows) in [
+        (30.0, 152.0, 128.0, 0, 3),
+        (195.0, 105.0, 72.0, 1, 1),
+        (359.0, 205.0, 106.0, 2, 3),
+        (604.0, 126.0, 78.0, 1, 2),
+        (762.0, 159.0, 116.0, 0, 2),
+    ] {
+        let y = 440.0 - h;
+        grad(x, y, w, h, 0x76504aff, 0x49313eff);
+        rect(x + w * 0.72, y, w * 0.28, h, 0x3b2b37ff);
         match roof {
             0 => {
-                tri((x-11.0,y),(x+w*0.40,y-47.0),(x+w+11.0,y),0x352733ff);
-                tri((x-11.0,y),(x+w*0.40,y-47.0),(x+w*0.39,y),0x81514aff);
-                rect(x+w*0.65,y-48.0,9.0,40.0,0x49313eff);
+                tri(
+                    (x - 11.0, y),
+                    (x + w * 0.40, y - 47.0),
+                    (x + w + 11.0, y),
+                    0x352733ff,
+                );
+                tri(
+                    (x - 11.0, y),
+                    (x + w * 0.40, y - 47.0),
+                    (x + w * 0.39, y),
+                    0x81514aff,
+                );
+                rect(x + w * 0.65, y - 48.0, 9.0, 40.0, 0x49313eff);
             }
             1 => {
-                quad(tri,(x-8.0,y-17.0),(x+w+9.0,y-30.0),(x+w+9.0,y),(x-8.0,y),0x3d2c36ff);
+                quad(
+                    tri,
+                    (x - 8.0, y - 17.0),
+                    (x + w + 9.0, y - 30.0),
+                    (x + w + 9.0, y),
+                    (x - 8.0, y),
+                    0x3d2c36ff,
+                );
             }
             _ => {
-                quad(tri,(x-13.0,y),(x+22.0,y-32.0),(x+w-36.0,y-32.0),(x+w+13.0,y),0x634149ff);
-                rect(x-16.0,y-2.0,w+32.0,8.0,0x362733ff);
+                quad(
+                    tri,
+                    (x - 13.0, y),
+                    (x + 22.0, y - 32.0),
+                    (x + w - 36.0, y - 32.0),
+                    (x + w + 13.0, y),
+                    0x634149ff,
+                );
+                rect(x - 16.0, y - 2.0, w + 32.0, 8.0, 0x362733ff);
             }
         }
-        rect(x-9.0,y-1.0,w+18.0,2.0,0xf3c08a80);
+        rect(x - 9.0, y - 1.0, w + 18.0, 2.0, 0xf3c08a80);
         for j in 0..windows {
-            let wx=x+15.0+j as f32*33.0;
-            grad(wx-10.0,y+12.0,38.0,49.0,0xffba6424,0xffba6400);
-            rect(wx,y+24.0,17.0,20.0,0xffd798ff);
-            rect(wx+8.0,y+24.0,1.0,20.0,0x916044ff);
-            rect(wx,y+33.0,17.0,1.0,0x916044ff);
+            let wx = x + 15.0 + j as f32 * 33.0;
+            grad(wx - 10.0, y + 12.0, 38.0, 49.0, 0xffba6424, 0xffba6400);
+            rect(wx, y + 24.0, 17.0, 20.0, 0xffd798ff);
+            rect(wx + 8.0, y + 24.0, 1.0, 20.0, 0x916044ff);
+            rect(wx, y + 33.0, 17.0, 1.0, 0x916044ff);
         }
-        rect(x+w-35.0,400.0,19.0,40.0,0x2e242fff);
-        rect(x+w-32.0,404.0,2.0,36.0,0xd69b6890);
+        rect(x + w - 35.0, 400.0, 19.0, 40.0, 0x2e242fff);
+        rect(x + w - 32.0, 404.0, 2.0, 36.0, 0xd69b6890);
     }
     // A central covered gathering space: architectural study, not interaction.
-    grad(378.0,370.0,164.0,50.0,0xffc0782e,0xffc07800);
-    rect(383.0,373.0,150.0,5.0,0x302430ff);
+    grad(378.0, 370.0, 164.0, 50.0, 0xffc0782e, 0xffc07800);
+    rect(383.0, 373.0, 150.0, 5.0, 0x302430ff);
     for x in [385.0, 528.0] {
-        rect(x,378.0,4.0,42.0,0x3c2b37ff);
+        rect(x, 378.0, 4.0, 42.0, 0x3c2b37ff);
     }
-    rect(427.0,398.0,60.0,4.0,0xe1ac75ff);
-    rect(432.0,402.0,3.0,18.0,0x49313eff);
-    rect(479.0,402.0,3.0,18.0,0x49313eff);
-    rect(455.0,382.0,6.0,9.0,0xffe3a5ff);
-    for (x,y) in [(325.0,376.0),(574.0,382.0),(742.0,368.0)] {
-        rect(x,y,2.0,64.0,0x362831ff);
-        grad(x-24.0,y-4.0,50.0,58.0,0xffc77c20,0xffc77c00);
-        rect(x-3.0,y-4.0,8.0,9.0,0xffdfabff);
+    rect(427.0, 398.0, 60.0, 4.0, 0xe1ac75ff);
+    rect(432.0, 402.0, 3.0, 18.0, 0x49313eff);
+    rect(479.0, 402.0, 3.0, 18.0, 0x49313eff);
+    rect(455.0, 382.0, 6.0, 9.0, 0xffe3a5ff);
+    for (x, y) in [(325.0, 376.0), (574.0, 382.0), (742.0, 368.0)] {
+        rect(x, y, 2.0, 64.0, 0x362831ff);
+        grad(x - 24.0, y - 4.0, 50.0, 58.0, 0xffc77c20, 0xffc77c00);
+        rect(x - 3.0, y - 4.0, 8.0, 9.0, 0xffdfabff);
     }
     grad(0.0, 428.0, 960.0, 112.0, 0x271b2200, 0x271b22ff);
 }

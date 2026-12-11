@@ -8,3 +8,6 @@ CI captures actual SDL renderer output at 1080p, 1440p, 4K, ultrawide and small 
 
 ## First pass and refinement
 CI 48797155823 passed all six native-size checks and regressions. [First-pass evidence](evidence/p07-pass1/README.md) includes actual downscaled capture previews and virtual frame timing. Ultrawide screenshot readback packed the logical viewport to the left. Flush and temporarily disable logical sizing for physical backbuffer read, then restore; add both-sidebar pixel regression. Removed potentially misleading floating horizon lines and varied shelter roof shapes, warm lighting and central covered gathering area. Refuge remains visual only. New CI pending; no owner GPU or final artistic claims.
+
+## Refined pass / technical gate
+CI 48806712509 passed all six sizes, both-sidebar pixel assertions, original movement/menu/controller/audio regressions. Inspected and archived [refined captures](evidence/p07-pass2/README.md). Distinct compositions, varied refuge, centered letterboxing verified. Exact runner rustfmt output restored, strict gate re-enabled. Preliminary artwork and physical GPU performance remain unaccepted/unverified; no claim of final 4K beauty or ultrawide scene extension. P07 technical study scope complete; P08 next.

@@ -96,15 +96,15 @@ fn main() {
         audio::qa();
         return;
     }
-    let study = args
-        .iter()
-        .find_map(|s| s.strip_prefix("--study="))
-        .map_or(scenic::Study::Original, |s| {
-            scenic::Study::parse(s).unwrap_or_else(|| {
-                eprintln!("Unknown scenic study: {s}");
-                std::process::exit(2);
-            })
-        });
+    let study =
+        args.iter()
+            .find_map(|s| s.strip_prefix("--study="))
+            .map_or(scenic::Study::Original, |s| {
+                scenic::Study::parse(s).unwrap_or_else(|| {
+                    eprintln!("Unknown scenic study: {s}");
+                    std::process::exit(2);
+                })
+            });
     let qa = args.iter().any(|s| s == "--qa-route");
     let Some(display) = Display::open() else {
         std::process::exit(1);
@@ -119,7 +119,10 @@ fn main() {
             draw(&room, tick as f32 * DT, study);
             unsafe { pl_present() }
         }
-        println!("scenic-qa: {study:?} 60 frames elapsed_ms={}", start.elapsed().as_millis());
+        println!(
+            "scenic-qa: {study:?} 60 frames elapsed_ms={}",
+            start.elapsed().as_millis()
+        );
         return;
     }
     if qa {
