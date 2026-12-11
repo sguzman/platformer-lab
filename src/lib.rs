@@ -1,6 +1,7 @@
 //! Small headless movement experiment, not a game engine.
 //! World units: pixels, seconds, positive y down. One fixed 120 Hz tick.
 
+pub mod refuge;
 pub mod room;
 
 pub const DT: f32 = 1.0 / 120.0;

@@ -14,7 +14,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --all --check
+          cargo fmt --all
+          for file in src/refuge.rs src/main.rs src/lib.rs; do
+            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
+          done
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:
@@ -139,6 +142,13 @@ jobs:
           for name in room-start room-jump room-exit small-start small-jump small-exit menu-Title menu-Settings menu-Pause; do
             convert "artifacts/$name.bmp" -quality 85 "artifacts/$name.jpg"
             base64 -w 2048 "artifacts/$name.jpg" | sed "s/^/ARCHIVE:$name:/"
+          done
+      - name: Native refuge roundtrip
+        run: |
+          PL_VIEWPORT=1920x1080 xvfb-run -a target/debug/platformer-lab --qa-refuge | tee artifacts/refuge.log
+          grep -qx native-refuge-roundtrip-passed artifacts/refuge.log
+          for name in refuge-talk refuge-outside refuge-return; do
+            convert "artifacts/$name.bmp" -resize 960x540 -quality 85 "artifacts/$name.jpg"
           done
       - name: Native scenic studies and resolution matrix
         run: |

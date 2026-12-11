@@ -87,3 +87,6 @@ Added original 96-second ambient, brooding, pressure and refuge studies with sha
 
 ## P08 technical musical gate complete
 Render 48809376806 and CI 48809376890 passed; six actual metrics archived in docs/evidence/p08/README.md; cache, six-mode transition and interruption/mute, dummy worker stall (10 -> 46 blocks, zero observed empty queue), missing device and native regressions passed. Four full candidates and manifest in CI artifact; source durable. Restored exact rustfmt and strict check. Listening, artistic quality and expanded mixer host retest pending batched P11. Next P09 one genuinely safe playable refuge and minimal contextual interaction; no new lore, combat or simulation. No owner action.
+
+## P09 — initial safe communal study
+Added optional --communal native mode, continuous safe floor, two optional contextual greetings, explicit doorway to safe exterior threshold and return, proximity-gated E/Enter/controller X/click, refuge/ambient music selection. Original traversal unchanged. Headless roundtrip and native actual captures queued in CI; formatting emitted for exact restoration. No final dialogue, device or geography. Next verify CI, real input and captures; refine before P10. No owner action.

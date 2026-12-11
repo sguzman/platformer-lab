@@ -68,6 +68,7 @@ int pl_poll(void) {
         if (event.type == SDL_KEYDOWN && !event.key.repeat) {
             SDL_Keycode key = event.key.keysym.sym;
             if (key == SDLK_SPACE || key == SDLK_UP || key == SDLK_w) edges |= 4;
+            if (key == SDLK_e || key == SDLK_RETURN) edges |= 4096;
             if (key == SDLK_r) edges |= 8;
             if (key == SDLK_ESCAPE) edges |= 32;
             if (key == SDLK_UP || key == SDLK_w) edges |= 64;
@@ -81,6 +82,7 @@ int pl_poll(void) {
             switch (event.cbutton.button) {
                 case SDL_CONTROLLER_BUTTON_A: edges |= 4 | 1024; break;
                 case SDL_CONTROLLER_BUTTON_B: case SDL_CONTROLLER_BUTTON_START: edges |= 32; break;
+                case SDL_CONTROLLER_BUTTON_X: edges |= 4096; break;
                 case SDL_CONTROLLER_BUTTON_Y: edges |= 8; break;
                 case SDL_CONTROLLER_BUTTON_DPAD_UP: edges |= 64; break;
                 case SDL_CONTROLLER_BUTTON_DPAD_DOWN: edges |= 128; break;

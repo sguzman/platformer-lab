@@ -7,6 +7,7 @@ mod settings;
 
 use platformer_lab::{
     DT,
+    refuge::{Refuge, Site},
     room::{EXIT, Event, Input, Room, SOLIDS, test_route},
 };
 use std::{
@@ -85,6 +86,49 @@ fn draw(room: &Room, time: f32, study: scenic::Study) {
         rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x78d6e580);
     }
 }
+fn draw_refuge(r: &Refuge, time: f32) {
+    let study = if r.outside { scenic::Study::Cobalt } else { scenic::Study::Refuge };
+    unsafe { pl_clear(0x000000ff) }
+    scenic::background(study, rect,
+        |a, b, c, color| unsafe { pl_triangle(a.0, a.1, b.0, b.1, c.0, c.1, color) },
+        |x, y, w, h, top, bottom| unsafe { pl_gradient(x, y, w, h, top, bottom) },
+        r.player.x);
+    let [ground, edge, face] = study.palette();
+    rect(0.0, 440.0, 960.0, 100.0, ground);
+    rect(0.0, 440.0, 960.0, 2.0, edge);
+    rect(0.0, 442.0, 960.0, 7.0, face);
+    if !r.outside {
+        for (x, color) in [(220.0, 0xe8b884ff), (490.0, 0xd7a777ff)] {
+            rect(x - 4.0, 414.0, 8.0, 7.0, color);
+            rect(x - 6.0, 421.0, 12.0, 19.0, color);
+        }
+    }
+    let gate = r.site_x(Site::Gate);
+    rect(gate - 16.0, 394.0, 32.0, 46.0, 0x513e35ff);
+    rect(gate - 13.0, 397.0, 26.0, 43.0, 0xd9a56b90);
+    let p = r.player;
+    scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
+    rect(12.0, 10.0, 520.0, 42.0, 0x161719d0);
+    menu::text(22.0, 20.0, 2.0, if r.outside { "THRESHOLD - RETURN WHEN READY" } else { "REFUGE - STAY AS LONG AS YOU LIKE" }, 0xf4d7b5ff);
+    if let Some(site) = r.nearby() {
+        rect(235.0, 347.0, 490.0, 53.0, 0x161719ed);
+        let line = match site {
+            Site::Welcome => "TALK - E / X / CLICK",
+            Site::Hearth => "TALK - E / X / CLICK",
+            Site::Gate if r.outside => "RETURN - E / X / CLICK",
+            Site::Gate => "DEPART - E / X / CLICK",
+        };
+        menu::text(252.0, 362.0, 2.0, line, 0xf4d7b5ff);
+        if let Some(message) = r.message {
+            rect(235.0, 291.0, 490.0, 48.0, 0x161719ed);
+            menu::text(252.0, 307.0, 2.0, match message {
+                Site::Welcome => "GOOD TO SEE YOU",
+                Site::Hearth => "THERE IS ROOM BY THE LIGHT",
+                Site::Gate => "",
+            }, 0xf4d7b5ff);
+        }
+    }
+}
 fn report(event: Event) {
     if event != Event::None {
         println!("movement-event: {event:?}");
@@ -122,11 +166,32 @@ fn main() {
             scenic::Study::Refuge => audio::Music::Refuge,
         },
     };
+    let communal = args.iter().any(|s| s == "--communal" || s == "--qa-refuge");
     let qa = args.iter().any(|s| s == "--qa-route");
     let Some(display) = Display::open() else {
         std::process::exit(1);
     };
     let mut room = Room::default();
+    let mut refuge = Refuge::default();
+    if args.iter().any(|s| s == "--qa-refuge") {
+        for _ in 0..80 { refuge.step(Input { axis: 1.0, ..Input::default() }); }
+        refuge.interact();
+        assert_eq!(refuge.message, Some(Site::Welcome));
+        draw_refuge(&refuge, 0.0);
+        assert!(display.capture("artifacts/refuge-talk.bmp"));
+        for _ in 0..600 { refuge.step(Input { axis: 1.0, ..Input::default() }); }
+        refuge.interact();
+        assert!(refuge.outside);
+        draw_refuge(&refuge, 0.0);
+        assert!(display.capture("artifacts/refuge-outside.bmp"));
+        for _ in 0..200 { refuge.step(Input { axis: -1.0, ..Input::default() }); }
+        refuge.interact();
+        assert!(!refuge.outside);
+        draw_refuge(&refuge, 0.0);
+        assert!(display.capture("artifacts/refuge-return.bmp"));
+        println!("native-refuge-roundtrip-passed");
+        return;
+    }
     if args.iter().any(|s| s == "--qa-scenic") {
         draw(&room, 0.0, study);
         assert!(display.capture("artifacts/scenic.bmp"));
@@ -195,6 +260,7 @@ fn main() {
             menu::Action::Quit => break,
             menu::Action::Restart => {
                 room = Room::default();
+                refuge = Refuge::default();
                 sim_time = 0.0;
             }
             menu::Action::Levels(levels) => {
@@ -206,6 +272,8 @@ fn main() {
         }
         audio.scene(if menu.title_music() {
             audio::Music::Title
+        } else if communal {
+            if refuge.outside { audio::Music::Ambient } else { audio::Music::Refuge }
         } else {
             traversal_music
         });
@@ -217,17 +285,26 @@ fn main() {
             jump = false;
             reset = false;
         } else if menu.screen == menu::Screen::Playing {
+            if communal {
+                let mut activate = keys & 4096 != 0;
+                if keys & 2048 != 0 {
+                    let (mut x, mut y) = (0.0, 0.0);
+                    unsafe { pl_click(&mut x, &mut y) };
+                    activate |= (235.0..725.0).contains(&x) && (347.0..400.0).contains(&y);
+                }
+                if activate { refuge.interact(); }
+            }
             jump |= keys & 4 != 0;
             reset |= keys & 8 != 0;
             let axis = f32::from((keys & 2 != 0) as u8) - f32::from((keys & 1 != 0) as u8);
             accumulator += elapsed;
             while accumulator >= DT {
-                let event = room.step(Input { axis, jump, reset });
+                let input = Input { axis, jump, reset };
+                let event = if communal { refuge.step(input) } else { room.step(input) };
                 report(event);
                 audio.event(event);
-                audio.movement(
-                    room.player.grounded && room.player.vx.abs() > 20.0 && !room.complete,
-                );
+                let p = if communal { refuge.player } else { room.player };
+                audio.movement(p.grounded && p.vx.abs() > 20.0 && (communal || !room.complete));
                 sim_time += DT;
                 jump = false;
                 reset = false;
@@ -238,8 +315,8 @@ fn main() {
                 }
             }
         }
-        draw(&room, sim_time, study);
-        menu::draw(&menu, audio.levels());
+        if communal { draw_refuge(&refuge, sim_time); } else { draw(&room, sim_time, study); }
+        if !communal || menu.screen != menu::Screen::Playing { menu::draw(&menu, audio.levels()); }
         if menu.screen != previous && std::env::var_os("PL_MENU_QA").is_some() {
             assert!(display.capture(&format!("artifacts/menu-{:?}.bmp", menu.screen)));
         }

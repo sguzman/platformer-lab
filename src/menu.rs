@@ -178,7 +178,7 @@ fn glyph(ch: u8) -> [u8; 7] {
         _ => [0; 7],
     }
 }
-fn text(x: f32, y: f32, scale: f32, s: &str, color: u32) {
+pub fn text(x: f32, y: f32, scale: f32, s: &str, color: u32) {
     for (i, ch) in s.bytes().enumerate() {
         for (row, bits) in glyph(ch).into_iter().enumerate() {
             for col in 0..5 {
