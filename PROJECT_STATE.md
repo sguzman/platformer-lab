@@ -117,3 +117,6 @@ Strict archival CI 48824272612 completed successfully on c3e2740. All approved P
 
 ## P11 owner launch blocker / correction
 Owner pulled 1aed22b successfully; SDL pkg-config and six soundtrack renders succeeded on host, but Cargo rejected --opening because launcher omitted the -- argument delimiter. Corrected scripts/playtest.sh and added CI launcher regression exercising the actual script with only Nix provisioning substituted. No gameplay changes. Host retry and new CI pending; owner QA gate remains open.
+
+## P11 owner partial playtest feedback
+Owner screenshots confirm corrected desktop launcher opens, title/settings render, and village movement/dialogue reach pump replacement request. Owner describes presentation as rough but sees emerging charm, sturdy foundation and room to build further. Positive preliminary direction feedback, not final artistic acceptance. Exterior traversal, bridge, return/repair, music and workspace-switch behavior not explicitly confirmed by owner. No new campaign authorized by this feedback alone; preserve review gate.
