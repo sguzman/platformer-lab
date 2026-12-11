@@ -12,7 +12,7 @@ Development is deliberately bounded. Each gate is a deliverable, not a reason to
 | P05 | Pre-story creative formalization | Document color-led large-display visuals, ambient-to-oppressive audio, warmth/refuge contrast, provisional sensory studies and explicit scope boundary | Documentation complete; no runtime work |
 | P06 | Narrative architecture | Traceable direction ledger, story spine, scene contracts and unresolved choices | Complete — documentation |
 | P07 | Scenic rendering | Distinct bold traversal compositions, refuge contrast, native high-resolution and aspect evidence | Technical studies passed (48806712509); owner art review batched |
-| P08 | Musical development | Original ambient, brooding, oppressive and warm candidates; transition checks | Next |
+| P08 | Musical development | Original ambient, brooding, oppressive and warm candidates; transition checks | Four-mode suite implemented; CI pending |
 | P09 | Communal spaces | One safe playable refuge with minimal interaction | Pending |
 | P10 | Technology progression | One useful tool study with measurable gameplay benefit | Pending |
 | P11 | Opening vertical slice | Integrated opening, discovery and return; batched owner review | Pending |

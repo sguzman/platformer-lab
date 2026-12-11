@@ -81,3 +81,6 @@ CI 48797155823 passed native/headless, all six dimension checks and regression s
 
 ## P07 technical scenic gate complete
 CI 48806712509 passed all six dimensions, centered ultrawide pixel checks and regressions. Inspected and archived refined actual captures (downscaled durable previews; full output in CI artifact), restored exact rustfmt and strict gate. Art remains simple provisional geometry; actual owner GPU performance and subjective quality pending P11. Refuge still visual only. Next P08: inspect existing original audio renderer, cache and mixer; produce bounded four-mode candidates and transition evidence. No owner action.
+
+## P08 — four-mode musical suite implemented
+Added original 96-second ambient, brooding, pressure and refuge studies with shared motif, retained legacy title/traversal. Six-track cache, study-specific/override playback, two-second interruptible smooth convex crossfade, synthetic transition checks, existing worker regression retained; CI will render/cache/check metrics and archive four full WAVs plus hashes. No actual listening or native verification of this commit yet. Temporary fmt emission for exact restoration. See docs/MUSIC_STUDIES.md. Next verify CI, metrics and transition tests, restore strict fmt and record evidence. No owner action; P09 only after technical gate.

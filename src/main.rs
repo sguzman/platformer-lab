@@ -105,6 +105,23 @@ fn main() {
                     std::process::exit(2);
                 })
             });
+    let traversal_music = match args.iter().find_map(|s| s.strip_prefix("--music=")) {
+        Some("ambient") => audio::Music::Ambient,
+        Some("brooding") => audio::Music::Brooding,
+        Some("pressure") => audio::Music::Pressure,
+        Some("refuge") => audio::Music::Refuge,
+        Some("traversal") => audio::Music::Traversal,
+        Some(value) => {
+            eprintln!("Unknown music study: {value}");
+            std::process::exit(2);
+        }
+        None => match study {
+            scenic::Study::Original => audio::Music::Traversal,
+            scenic::Study::Cobalt => audio::Music::Ambient,
+            scenic::Study::Violet => audio::Music::Brooding,
+            scenic::Study::Refuge => audio::Music::Refuge,
+        },
+    };
     let qa = args.iter().any(|s| s == "--qa-route");
     let Some(display) = Display::open() else {
         std::process::exit(1);
@@ -187,7 +204,7 @@ fn main() {
             }
             menu::Action::None => {}
         }
-        audio.scene(menu.title_music());
+        audio.scene(if menu.title_music() { audio::Music::Title } else { traversal_music });
         let elapsed = (frame_start - last).as_secs_f32().min(0.1);
         last = frame_start;
         if menu.screen != previous {

@@ -13,3 +13,5 @@ License text copied without alteration from sguzman/compute-economy LICENSE blob
 | src/scene.rs | Original procedural geometric composition and neutral silhouette | PCL | Non-canonical runtime study; no imported art |
 
 - `research/audio/render.rs`: original procedural pitched audio candidate composition, PCL; no external samples. Generated WAVs remain unapproved audition assets.
+
+- P08 suite in `research/audio/render.rs`: four additional original 96-second oscillator/envelope compositions (ambient, brooding, pressure, refuge), PCL; shared original motif, no samples, generated WAVs candidate only. CI will record actual hashes.

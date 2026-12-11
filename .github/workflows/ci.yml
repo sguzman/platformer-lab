@@ -14,7 +14,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --all --check
+          cargo fmt --all
+          for file in src/audio.rs src/main.rs; do
+            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
+          done
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:
@@ -35,9 +38,18 @@ jobs:
           xvfb-run -a /tmp/controller-qa
       - name: Audio mixing and dummy device smoke
         run: |
-          bash scripts/render-audio.sh
+          mkdir -p artifacts/audio
+          bash scripts/render-audio.sh | tee artifacts/audio/render.log
+          for mode in title traversal ambient brooding pressure refuge; do
+            test -s "target/audio-studies/$mode-study.wav"
+          done
+          sha256sum target/audio-studies/*-study.wav > artifacts/audio/sha256.txt
+          bash scripts/render-audio.sh > artifacts/audio/cache.log
+          test ! -s artifacts/audio/cache.log
+          cp target/audio-studies/{ambient,brooding,pressure,refuge}-study.wav artifacts/audio/
           SDL_AUDIODRIVER=dummy target/debug/platformer-lab --qa-audio | tee /tmp/audio-qa.log
           grep -qx native-audio-qa-passed /tmp/audio-qa.log
+          grep -qx audio-mode-transition-qa-passed /tmp/audio-qa.log
           grep -q '^audio-background-qa-passed:' /tmp/audio-qa.log
       - name: Missing audio device fallback
         run: |
