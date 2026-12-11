@@ -36,3 +36,6 @@ CI 48699591493 passed audio mix/dummy device, native build and core checks. Prev
 
 ## P04 keyboard baseline verified / menu polish
 CI 48701196328 passed native menu tests and keyboard traversal/settings/pause smoke. Implemented mouse menu selection and volume-bar adjustment, validated persistent audio preferences in XDG_CONFIG_HOME (or ~/.config), isolated CI preferences, real menu captures and mouse/relaunch verification. No story or landscape changes. CI pending; physical controller and subjective audiovisual review pending. Next inspect captures, verify controller mapping and no-device behavior, restore strict formatting, finalize owner playtest guide. No added gameplay.
+
+## P04 settings lint correction
+CI 48701659089 headless passed; native build passed but Clippy rejected nested if in settings save. Converted to let-chain without suppressing lint. Mouse/persistence smoke skipped, not yet verified. Next inspect re-run and menu captures.

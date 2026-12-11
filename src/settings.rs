@@ -27,9 +27,7 @@ fn write(p: &Path, levels: [u8;3]) -> std::io::Result<()> {
     fs::rename(tmp,p)
 }
 pub fn save(levels: [u8;3]) {
-    if let Some(p)=path() {
-        if let Err(e)=write(&p,levels) { eprintln!("settings: {e}"); }
-    }
+    if let Some(p)=path() && let Err(e)=write(&p,levels) { eprintln!("settings: {e}"); }
 }
 #[cfg(test)]
 mod tests {
