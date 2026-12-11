@@ -135,6 +135,7 @@ fn draw_refuge_world(r: &Refuge, time: f32) {
     if !r.outside {
         scene::inhabitant(rect, 220.0, 440.0, time, false);
         scene::inhabitant(rect, 490.0, 440.0, time, true);
+        scene::communal_activity(rect, time);
     }
     let gate = r.site_x(Site::Gate);
     rect(gate - 16.0, 394.0, 32.0, 46.0, 0x513e35ff);
@@ -207,36 +208,27 @@ fn draw_opening(o: &Opening, time: f32) {
         }
         let p = o.refuge.player;
         scene::player(rect, p, time, LANDING.with(|v| v.get()));
-        let (first, second) = match o.beat {
-            Beat::Home => ("HOME", "FIND THE WORKER BY THE LEFT HOUSE"),
-            Beat::Friction => (
-                "MC: I COULD FIX THINGS FOR US",
-                "WORKER: TODAY WE NEED HANDS IN THE FIELD",
-            ),
-            Beat::Request => (
-                "WORKER: THE WATER PUMP HAS FAILED",
-                "TALK AT THE HEARTH ABOUT A REPLACEMENT",
-            ),
-            Beat::Ready => (
-                "MC: I WANTED TO STAY AND STUDY",
-                "I WILL GO FIND THE PART - HEAD TO THE GATE",
-            ),
-            Beat::Return => (
-                "HOME AGAIN - PART RECOVERED",
-                "RETURN TO THE PUMP BY THE HEARTH",
-            ),
-            Beat::Repaired => (
-                "THE PUMP WORKS AGAIN",
-                "WORKER: THAT SAVES US HOURS EACH DAY",
-            ),
+        let (objective, speaker, line) = match o.beat {
+            Beat::Home => ("FIND THE WORKER BY THE LEFT HOUSE", "", ""),
+            Beat::Friction => ("TALK AGAIN TO THE WORKER", "MC / WORKER", "I COULD FIX THINGS. / WE NEED HANDS IN THE FIELD."),
+            Beat::Request => ("TALK AT THE HEARTH", "WORKER", "THE WATER PUMP HAS FAILED."),
+            Beat::Ready => ("HEAD TO THE RIGHT GATE", "MC", "I WANTED TO STUDY. I WILL GO FIND THE PART."),
+            Beat::Return => ("RETURN TO THE PUMP BY THE HEARTH", "", ""),
+            Beat::Repaired => ("PUMP REPAIRED - EXPLORE OR PAUSE", "WORKER", "THAT SAVES US HOURS EACH DAY."),
             Beat::Travel => unreachable!(),
         };
-        rect(12.0, 10.0, 790.0, 62.0, 0x161719e0);
-        menu::text(22.0, 20.0, 2.0, first, 0xf4d7b5ff);
-        menu::text(22.0, 44.0, 1.7, second, 0xf4d7b5ff);
+        // Compact objective above; dialogue below the walkable ground, not over architecture.
+        rect(12.0, 10.0, 560.0, 30.0, 0x161719d0);
+        menu::text(22.0, 20.0, 1.5, objective, 0xf4d7b5ff);
+        if !speaker.is_empty() {
+            rect(20.0, 455.0, 920.0, 66.0, 0x211b22f0);
+            rect(20.0, 455.0, 3.0, 66.0, 0xd7aa76ff);
+            menu::text(34.0, 465.0, 1.4, speaker, 0xd7aa76ff);
+            menu::text(34.0, 488.0, 1.8, line, 0xf4d7b5ff);
+        }
     }
     if o.can_interact() {
-        rect(235.0, 347.0, 490.0, 40.0, 0x161719ed);
+        rect(235.0, 347.0, 490.0, 40.0, 0x161719b8);
         let prompt = match o.beat {
             Beat::Ready => "DEPART",
             Beat::Return => "REPAIR PUMP",
@@ -394,6 +386,20 @@ fn main() {
             assert!(display.capture(&format!("artifacts/character-{name}.bmp")));
         }
         println!("native-character-poses-passed");
+        return;
+    }
+    if args.iter().any(|s| s == "--qa-community") {
+        for (name, time) in [("early", 0.0), ("late", 4.0)] {
+            draw_refuge_world(&refuge, time);
+            assert!(display.capture(&format!("artifacts/community-{name}.bmp")));
+        }
+        let mut shown = Opening::default();
+        shown.refuge.player.x = 220.0;
+        shown.interact();
+        assert_eq!(shown.beat, Beat::Friction);
+        draw_opening(&shown, 0.0);
+        assert!(display.capture("artifacts/community-dialogue.bmp"));
+        println!("native-community-passed");
         return;
     }
     if args.iter().any(|s| s == "--qa-environment") {

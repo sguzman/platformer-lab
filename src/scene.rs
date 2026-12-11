@@ -213,6 +213,30 @@ pub fn inhabitant(
     rect(x + 1.0, y - 5.0, 3.0, 5.0, 0x4d4140ff);
 }
 
+/// Decorative activity only; no NPC pathfinding, collision or task simulation.
+pub fn communal_activity(
+    mut rect: impl FnMut(f32, f32, f32, f32, u32),
+    time: f32,
+) {
+    // A resident carries a small basket between two nearby houses.
+    let phase = time * 0.38;
+    let x = 650.0 + phase.sin() * 45.0;
+    inhabitant(&mut rect, x, 440.0, time, false);
+    let side = if phase.cos() >= 0.0 { 1.0 } else { -1.0 };
+    rect(x + side * 8.0 - 4.0, 426.0, 8.0, 7.0, 0xad8056ff);
+    rect(x + side * 8.0 - 3.0, 425.0, 6.0, 2.0, 0xd5ad78ff);
+    // Someone seated under the shelter, handling a cup.
+    rect(405.0, 431.0, 15.0, 3.0, 0x987352ff);
+    rect(408.0, 434.0, 2.0, 6.0, 0x513e35ff);
+    rect(416.0, 434.0, 2.0, 6.0, 0x513e35ff);
+    rect(410.0, 408.0, 7.0, 7.0, 0xcfa783ff);
+    rect(408.0, 415.0, 10.0, 15.0, 0x716681ff);
+    rect(418.0, 424.0, 7.0, 5.0, 0x716681ff);
+    let lift = ((time * 0.8).sin().max(0.0)) * 7.0;
+    rect(417.0, 422.0 - lift, 7.0, 3.0, 0xcfa783ff);
+    rect(423.0, 418.0 - lift, 5.0, 5.0, 0xd9bc90ff);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
