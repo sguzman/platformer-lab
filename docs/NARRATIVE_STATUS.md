@@ -18,3 +18,6 @@ This reservation overrides any earlier suggestive language in initial concept st
 
 ## Creative direction update — 2026-12-11
 The owner approved bold color-led levels, large-monitor scenic beauty and contrast between oppressive traversal and warm, cozy, secure communal coexistence. Possible village/group refuge, intermediate saving or level launch are experiential ideas, not decisions about inhabitants, architecture, world map, story, mechanics or progression. No narrative assumptions follow from the new art/audio doctrine. See [creative direction](CREATIVE_DIRECTION.md) and [experience studies](EXPERIENCE_DIRECTION.md).
+
+## Owner-led narrative exploration — 2026-12-11
+The owner has now requested story ideation. Record candidate premises and evolving thematic ideas in [narrative workshop](NARRATIVE_WORKSHOP.md). Exploratory discussion and note-taking are authorized; canon, final plot, worldbuilding and runtime implementation remain reserved for explicit approval. This clarifies the earlier prohibition on unsolicited story development without lifting the canon reservation.
