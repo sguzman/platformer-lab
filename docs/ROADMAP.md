@@ -15,9 +15,9 @@ Development is deliberately bounded. Each gate is a deliverable, not a reason to
 | P08 | Musical development | Original ambient, brooding, oppressive and warm candidates; transition checks | Technical gate passed (48809376890); listening batched |
 | P09 | Communal spaces | One safe playable refuge with minimal interaction | Technical gate passed (48814364109); owner review batched |
 | P10 | Technology progression | One useful tool study with measurable gameplay benefit | Technical gate passed (48818439907); owner review batched |
-| P11 | Opening vertical slice | Integrated opening, discovery and return; batched owner review | Technical gate passed (48823685079, strict CI 48824272612); owner review required |
+| P11 | Opening vertical slice | Integrated opening, discovery and return; batched owner review | Technical gate passed (48823685079, strict CI 48824272612); preliminary owner feedback positive; remaining review batched P17 |
 
-P01–P03 may share the same room. P02/P03 can iterate without new mechanics. P04 is the first stop gate: only after owner feedback decide whether to add a second room or stop. P05 was a documentation-only pass. Owner subsequently approved bounded P06–P11 production via continuation. See [production plan](OPENING_PRODUCTION.md). Stop at P11 owner review; no later acts or release work authorized. No release plan or commercial name is implied.
+P01–P03 may share the same room. P02/P03 can iterate without new mechanics. P04 is the first stop gate: only after owner feedback decide whether to add a second room or stop. P05 was a documentation-only pass. Owner subsequently approved bounded P06–P11 production via continuation. See [production plan](OPENING_PRODUCTION.md). P11 review occurred; owner authorized the bounded [second production phase](SECOND_PRODUCTION.md). Stop at P17 review; no later acts or release work authorized. No release plan or commercial name is implied.
 
 ### Narrative and landscape reservation
 
@@ -30,3 +30,14 @@ Start with the supplied small headless movement experiment. Measure and tune mov
 ### Definition of done
 
 For any gate: code/docs committed, actual checks recorded, remaining uncertainty and next action explicit. Aesthetic approval is human, never inferred from passing tests. At P04 the owner gets one runnable command and a short review, not a series of benchmark chores.
+
+## Second production phase
+
+| ID | Campaign | Status |
+|---|---|---|
+| P12 | Character presentation | Next |
+| P13 | Environmental enrichment | Pending |
+| P14 | Communal life and narrative presentation | Pending |
+| P15 | Traversal enrichment | Pending |
+| P16 | Technology refinement | Pending |
+| P17 | Integrated review | Pending |

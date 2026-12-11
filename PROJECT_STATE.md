@@ -120,3 +120,6 @@ Owner pulled 1aed22b successfully; SDL pkg-config and six soundtrack renders suc
 
 ## P11 owner partial playtest feedback
 Owner screenshots confirm corrected desktop launcher opens, title/settings render, and village movement/dialogue reach pump replacement request. Owner describes presentation as rough but sees emerging charm, sturdy foundation and room to build further. Positive preliminary direction feedback, not final artistic acceptance. Exterior traversal, bridge, return/repair, music and workspace-switch behavior not explicitly confirmed by owner. No new campaign authorized by this feedback alone; preserve review gate.
+
+## Second production phase authorized
+Owner said continue after preliminary positive feedback and requested specific QA guidance, particularly for transitions not previously understood. Launcher correction CI 48837956860 passed; desktop launch confirmed. P11 exterior, tool, return and musical transition remain unverified by owner, not rejected. Adopt bounded P12–P17 depth-before-breadth phase described in docs/SECOND_PRODUCTION.md; next P12 character presentation. Batch owner review at P17 with exact triggers and expected behavior. No runtime changes this planning increment.
