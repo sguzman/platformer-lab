@@ -27,3 +27,6 @@ Economy simulation, crafting, equipment, stats, skill trees, extensive narrative
 ## Acceptance
 
 Owner can understand controls and goal immediately, move around without confusion, and assess whether the scene and sound achieve the intended mood. Automated tests cover predictable movement and collision, not subjective feel. If the room fails creatively, improve or replace that room instead of creating more systems.
+
+## Next bounded milestone (2026-12-11)
+Following completion of the first technical slice and creative documentation, owner authorized P06–P11 through an opening vertical slice. See [opening production](OPENING_PRODUCTION.md) and [narrative architecture](NARRATIVE_ARCHITECTURE.md). One provisional refuge, one traversal segment, minimal interaction, useful tool study and return benefit are in scope. All prior non-goals remain except these explicitly bounded experiments; no combat, broad inventory, economy, crafting, final lore or later acts.

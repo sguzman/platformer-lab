@@ -13,6 +13,8 @@ The first milestone is one playable room. No combat, inventory, economy, craftin
 ## Start here
 
 - [Project charter and scope](docs/CHARTER.md)
+- [Opening production plan](docs/OPENING_PRODUCTION.md)
+- [Narrative architecture](docs/NARRATIVE_ARCHITECTURE.md)
 - [Narrative and setting — intentionally unfinished](docs/NARRATIVE_STATUS.md)
 - [Creative direction — monumentality and refuge](docs/CREATIVE_DIRECTION.md)
 - [Experience structure and sensory studies](docs/EXPERIENCE_DIRECTION.md)
@@ -38,4 +40,4 @@ Original repository material is licensed under the [Permissive Commercial Licens
 
 ## First slice review
 
-The first room has passed its automated technical gate ([CI 48703336290](https://github.com/sguzman/platformer-lab/actions/runs/48703336290)). See [one consolidated playtest](docs/PLAYTEST.md), [actual gameplay captures](docs/evidence/p02-pass2/README.md) and [menu captures](docs/evidence/p04/README.md). Owner desktop launch and traversal passed; the reported background audio defect was fixed and retested. The pre-story creative direction is now formalized. Production art, story and new content require separate owner approval.
+The first room has passed its automated technical gate ([CI 48703336290](https://github.com/sguzman/platformer-lab/actions/runs/48703336290)). See [one consolidated playtest](docs/PLAYTEST.md), [actual gameplay captures](docs/evidence/p02-pass2/README.md) and [menu captures](docs/evidence/p04/README.md). Owner desktop launch and traversal passed; the reported background audio defect was fixed and retested. The pre-story creative direction is now formalized. The next bounded P06–P11 opening study is approved; final art, canon and later content remain reserved.

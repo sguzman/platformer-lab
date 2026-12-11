@@ -21,3 +21,6 @@ The owner approved bold color-led levels, large-monitor scenic beauty and contra
 
 ## Owner-led narrative exploration — 2026-12-11
 The owner has now requested story ideation. Record candidate premises and evolving thematic ideas in [narrative workshop](NARRATIVE_WORKSHOP.md). Exploratory discussion and note-taking are authorized; canon, final plot, worldbuilding and runtime implementation remain reserved for explicit approval. This clarifies the earlier prohibition on unsolicited story development without lifting the canon reservation.
+
+## Bounded opening production authorized — 2026-12-11
+Owner continued the proposed P06–P11 plan. [Narrative architecture](NARRATIVE_ARCHITECTURE.md) and [opening production](OPENING_PRODUCTION.md) govern non-canonical studies and the provisional opening slice. This supersedes the earlier prohibition on all narrative/runtime work only within these gates. Owner directions are preserved as working constraints; exact appliance, family, dialogue, geography, history, AI ontology and ending remain undecided. No final canon, combat or later acts authorized.

@@ -69,3 +69,6 @@ Possible sequence: ordinary village routine and request to do physical work -> f
 
 ### Open choices
 Which intellectual pursuit does he want (repair, engineering, study, research or something else)? How capable is he initially? Who resists his proposal, and why? Does he volunteer for the journey or is he asked? Which appliance produces the right balance of domestic comfort, practical urgency and emotional significance? How does his family express care on departure? These remain owner decisions.
+
+## Clarification and handoff to P06
+The owner's opening phrasing places reluctant acquiescence after the MC is sent to fetch the device. The protagonist's own reluctance is a plausible reading and should not be replaced by an asserted family objection. Both interpretations remain open pending owner clarification. The owner has now continued the proposed P06–P11 plan; this historical workshop remains source notes, while [narrative architecture](NARRATIVE_ARCHITECTURE.md) and [opening production](OPENING_PRODUCTION.md) define the bounded new scope. Earlier no-production statements describe their original date, not the newly approved scope.

@@ -10,12 +10,18 @@ Development is deliberately bounded. Each gate is a deliverable, not a reason to
 | P03 | Audio room | Small licensed/original music and effects shortlist, playable candidates, independent audio levels, transitions and listening evidence | Technical mixer verified (48699591493); listening pending |
 | P04 | Polished first slice | Real title/pause/settings, clear controls, keyboard/controller target, native Linux QA, one consolidated owner playtest | Owner desktop launch and traversal verified; background audio regression and owner workspace-switch retest passed; first slice complete |
 | P05 | Pre-story creative formalization | Document color-led large-display visuals, ambient-to-oppressive audio, warmth/refuge contrast, provisional sensory studies and explicit scope boundary | Documentation complete; no runtime work |
+| P06 | Narrative architecture | Traceable direction ledger, story spine, scene contracts and unresolved choices | Complete — documentation |
+| P07 | Scenic rendering | Distinct bold traversal compositions, refuge contrast, native high-resolution and aspect evidence | Next |
+| P08 | Musical development | Original ambient, brooding, oppressive and warm candidates; transition checks | Pending |
+| P09 | Communal spaces | One safe playable refuge with minimal interaction | Pending |
+| P10 | Technology progression | One useful tool study with measurable gameplay benefit | Pending |
+| P11 | Opening vertical slice | Integrated opening, discovery and return; batched owner review | Pending |
 
-P01–P03 may share the same room. P02/P03 can iterate without new mechanics. P04 is the first stop gate: only after owner feedback decide whether to add a second room or stop. P05 is a separately approved documentation-only pass. No new implementation or narrative campaign follows automatically. No release plan or commercial name is implied.
+P01–P03 may share the same room. P02/P03 can iterate without new mechanics. P04 is the first stop gate: only after owner feedback decide whether to add a second room or stop. P05 was a documentation-only pass. Owner subsequently approved bounded P06–P11 production via continuation. See [production plan](OPENING_PRODUCTION.md). Stop at P11 owner review; no later acts or release work authorized. No release plan or commercial name is implied.
 
 ### Narrative and landscape reservation
 
-Story, setting, landscape type and protagonist identity are explicitly unfinished and owner-reserved. Every prototype is non-canonical. No story campaign, biome commitment or lore work is authorized; no gate depends on those choices. See [reservation](NARRATIVE_STATUS.md).
+Story, setting, landscape type and protagonist identity are explicitly unfinished and owner-reserved. Every prototype is non-canonical. Working narrative architecture and non-canonical opening studies are authorized; final canon, biome commitment and later-act production remain reserved. See [reservation](NARRATIVE_STATUS.md).
 
 ### P01 constraints
 
