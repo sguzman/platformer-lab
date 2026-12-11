@@ -5,6 +5,7 @@
 static SDL_Window *window;
 static SDL_Renderer *renderer;
 static SDL_GameController *controller;
+static float click_x, click_y;
 static void connect_controller(void) {
     if (controller) return;
     for (int i = 0; i < SDL_NumJoysticks(); i++) {
@@ -42,6 +43,11 @@ int pl_poll(void) {
     int edges = 0;
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT) edges |= 16;
+        if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+            /* SDL logical-size event filter already converts mouse coordinates. */
+            click_x = (float)event.button.x; click_y = (float)event.button.y;
+            edges |= 2048;
+        }
         if (event.type == SDL_CONTROLLERDEVICEADDED) connect_controller();
         if (event.type == SDL_CONTROLLERDEVICEREMOVED && controller &&
             SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controller)) == event.cdevice.which) {
@@ -83,6 +89,7 @@ int pl_poll(void) {
     return edges | left | (right << 1);
 }
 
+void pl_click(float *x, float *y) { *x = click_x; *y = click_y; }
 void pl_rect(float x, float y, float w, float h, uint32_t rgba) {
     SDL_FRect rect = {x, y, w, h};
     SDL_SetRenderDrawColor(renderer, rgba >> 24, rgba >> 16, rgba >> 8, rgba);

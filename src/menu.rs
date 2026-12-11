@@ -16,6 +16,25 @@ impl Menu {
     pub fn title_music(&self) -> bool {
         self.screen == Screen::Title || (self.screen == Screen::Settings && self.origin == Screen::Title)
     }
+    pub fn pointer(&mut self, x: f32, y: f32, levels: [u8;3]) -> Action {
+        let count = match self.screen {
+            Screen::Title => 3, Screen::Pause | Screen::Settings => 4,
+            Screen::Complete => 2, Screen::Playing => return Action::None,
+        };
+        if !(62.0..448.0).contains(&x) || y < 157.0 { return Action::None; }
+        let row = ((y-157.0)/56.0) as usize;
+        if row >= count || (y-157.0)%56.0 >= 44.0 { return Action::None; }
+        self.selected = row;
+        if self.screen == Screen::Settings && row < 3 {
+            if (240.0..=360.0).contains(&x) {
+                let mut next=levels;
+                next[row]=(((x-250.0)/10.0).round()*10.0).clamp(0.0,100.0) as u8;
+                return Action::Levels(next);
+            }
+            return Action::None;
+        }
+        self.input(1024,levels)
+    }
     pub fn input(&mut self, keys: i32, levels: [u8; 3]) -> Action {
         if keys & 16 != 0 { return Action::Quit; }
         if keys & 32 != 0 {
@@ -143,8 +162,8 @@ pub fn draw(menu: &Menu, levels: [u8;3]) {
             text(367.0,y+4.0,2.0,&format!("{}%",levels[i]),0xd8e6edff);
         }
     }
-    text(68.0,430.0,1.5,"UP/DOWN SELECT  ENTER CONFIRM",0xa6bbc9ff);
-    text(68.0,453.0,1.5,if menu.screen==Screen::Settings {"LEFT/RIGHT ADJUST  ESC BACK"} else {"CONTROLLER: DPAD / A / B"},0xa6bbc9ff);
+    text(68.0,430.0,1.5,"CLICK OR UP/DOWN  ENTER CONFIRM",0xa6bbc9ff);
+    text(68.0,453.0,1.5,if menu.screen==Screen::Settings {"CLICK BAR / LEFT RIGHT  ESC BACK"} else {"CONTROLLER: DPAD / A / B"},0xa6bbc9ff);
 }
 #[cfg(test)]
 mod tests {

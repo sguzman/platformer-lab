@@ -2,6 +2,7 @@
 mod audio;
 mod menu;
 mod scene;
+mod settings;
 
 use platformer_lab::{
     DT,
@@ -15,6 +16,7 @@ use std::{
 unsafe extern "C" {
     fn pl_open() -> i32;
     fn pl_poll() -> i32;
+    fn pl_click(x: *mut f32, y: *mut f32);
     fn pl_rect(x: f32, y: f32, w: f32, h: f32, rgba: u32);
     fn pl_clear(rgba: u32);
     fn pl_triangle(ax: f32, ay: f32, bx: f32, by: f32, cx: f32, cy: f32, rgba: u32);
@@ -119,8 +121,15 @@ fn main() {
     display.title("Platformer Lab");
     let mut audio = audio::Audio::new();
     let mut menu = menu::Menu::new();
+    audio.set_levels(settings::load());
+    println!("loaded-levels: {:?}", audio.levels());
     let mut sim_time = 0.0_f32;
     menu.go(menu::Screen::Title);
+    if std::env::var_os("PL_MENU_QA").is_some() {
+        draw(&room, 0.0);
+        menu::draw(&menu, audio.levels());
+        assert!(display.capture("artifacts/menu-Title.bmp"));
+    }
     let mut last = Instant::now();
     let mut accumulator = 0.0_f32;
     let mut jump = false;
@@ -129,7 +138,14 @@ fn main() {
         let frame_start = Instant::now();
         let keys = display.poll();
         let previous = menu.screen;
-        match menu.input(keys, audio.levels()) {
+        let action = if keys & 2048 != 0 && keys & (16 | 32) == 0 {
+            let (mut x, mut y) = (0.0, 0.0);
+            unsafe { pl_click(&mut x, &mut y) };
+            menu.pointer(x, y, audio.levels())
+        } else {
+            menu.input(keys, audio.levels())
+        };
+        match action {
             menu::Action::Quit => break,
             menu::Action::Restart => {
                 room = Room::default();
@@ -137,6 +153,7 @@ fn main() {
             }
             menu::Action::Levels(levels) => {
                 audio.set_levels(levels);
+                settings::save(levels);
                 println!("audio-levels: {levels:?}");
             }
             menu::Action::None => {}
@@ -172,6 +189,9 @@ fn main() {
         audio.pump();
         draw(&room, sim_time);
         menu::draw(&menu, audio.levels());
+        if menu.screen != previous && std::env::var_os("PL_MENU_QA").is_some() {
+            assert!(display.capture(&format!("artifacts/menu-{:?}.bmp", menu.screen)));
+        }
         unsafe { pl_present() }
         // Software renderer fallback should not spin at maximum CPU.
         if let Some(remaining) = Duration::from_millis(8).checked_sub(frame_start.elapsed()) {

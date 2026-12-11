@@ -28,7 +28,7 @@ Rust, a dependency-free movement core and optional SDL2 native test room. Native
 cargo test --locked
 ```
 
-Use the pinned development environment in [tooling notes](docs/TOOLING.md) when working locally. The headless core runs without SDL2; the native prototype is launched with `bash scripts/playtest.sh` (Nix, host verification pending). A/D or arrows, Space, R to reset, Escape to close. Prototype art and geometry are non-canonical. CI validates both paths.
+Use the pinned development environment in [tooling notes](docs/TOOLING.md) when working locally. The headless core runs without SDL2; the native prototype is launched with `bash scripts/playtest.sh` (Nix, host verification pending). A/D or arrows to move, Space to jump, R to reset, Escape to pause/back. Menus support keyboard, mouse and SDL controller input. Audio levels persist in the local platformer-lab configuration. Prototype art and geometry are non-canonical. CI validates both paths.
 
 ## License
 

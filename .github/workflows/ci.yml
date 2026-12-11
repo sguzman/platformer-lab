@@ -15,7 +15,7 @@ jobs:
           rustc --version
           cargo --version
           cargo fmt --all
-          for file in src/main.rs src/audio.rs src/menu.rs; do
+          for file in src/main.rs src/audio.rs src/menu.rs src/settings.rs; do
             base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
           done
           cargo test --locked
@@ -45,7 +45,7 @@ jobs:
           test "$(grep -c 'movement-event: Jumped' artifacts/route.log)" = 2
           test "$(grep -c 'movement-event: Landed' artifacts/route.log)" = 2
           xvfb-run -a bash -euc '
-            SDL_AUDIODRIVER=dummy target/debug/platformer-lab > artifacts/keyboard.log 2>&1 &
+            PL_SETTINGS_PATH=artifacts/qa-settings PL_MENU_QA=1 SDL_AUDIODRIVER=dummy target/debug/platformer-lab > artifacts/keyboard.log 2>&1 &
             pid=$!
             trap "kill $pid 2>/dev/null || true" EXIT
             window=$(xdotool search --sync --onlyvisible --pid "$pid" | head -n1)
@@ -77,12 +77,31 @@ jobs:
             sleep 0.2
             xdotool key Escape
             wait "$pid"
+            test "$(cat artifacts/qa-settings)" = "70 25 70"
             grep -q "screen: Settings" artifacts/keyboard.log
             grep -Fq "audio-levels: [70, 25, 70]" artifacts/keyboard.log
             grep -q "screen: Pause" artifacts/keyboard.log
             grep -q "movement-event: Jumped" artifacts/keyboard.log
             grep -q "movement-event: Landed" artifacts/keyboard.log
             grep -q "movement-event: Reset" artifacts/keyboard.log
+          '
+          xvfb-run -a bash -euc '
+            PL_SETTINGS_PATH=artifacts/qa-settings PL_MENU_QA=1 SDL_AUDIODRIVER=dummy target/debug/platformer-lab > artifacts/mouse.log 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            window=$(xdotool search --sync --onlyvisible --pid "$pid" | head -n1)
+            xdotool windowfocus --sync "$window"
+            sleep 0.4
+            xdotool mousemove --window "$window" 100 230 click 1
+            sleep 0.2
+            xdotool mousemove --window "$window" 300 180 click 1
+            sleep 0.2
+            xdotool key Escape
+            sleep 0.2
+            xdotool key Escape
+            wait "$pid"
+            grep -Fq "loaded-levels: [70, 25, 70]" artifacts/mouse.log
+            grep -Fq "audio-levels: [50, 25, 70]" artifacts/mouse.log
           '
           mkdir -p artifacts/normal
           mv artifacts/room-*.bmp artifacts/normal/
@@ -92,7 +111,7 @@ jobs:
           mv artifacts/room-jump.bmp artifacts/small-jump.bmp
           mv artifacts/room-exit.bmp artifacts/small-exit.bmp
           mv artifacts/normal/*.bmp artifacts/
-          for name in room-start room-jump room-exit small-start small-jump small-exit; do
+          for name in room-start room-jump room-exit small-start small-jump small-exit menu-Title menu-Settings menu-Pause; do
             convert "artifacts/$name.bmp" -quality 85 "artifacts/$name.jpg"
             base64 -w 2048 "artifacts/$name.jpg" | sed "s/^/ARCHIVE:$name:/"
           done
