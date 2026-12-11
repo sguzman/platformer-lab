@@ -2,7 +2,7 @@
 
 A small game-development laboratory for a deeply atmospheric geometric 2D platformer. This is the repository name, not the eventual game's title.
 
-**Core promise:** move, jump, land, reach the next space. The looming landscape, lighting and sound should make that simple experience memorable. Story and landscape type are deliberately unfinished; prototypes are non-canonical.
+**Core promise:** move, jump, land, reach the next space. Bold color-led levels, magnificent scenic backdrops, brooding audio and the contrast of secure communal warmth should make that simple experience memorable. Story and landscape type are deliberately unfinished; prototypes are non-canonical.
 
 The first milestone is one playable room. No combat, inventory, economy, crafting, skill tree, lore encyclopedia or large content pipeline is authorized.
 
@@ -14,6 +14,8 @@ The first milestone is one playable room. No combat, inventory, economy, craftin
 
 - [Project charter and scope](docs/CHARTER.md)
 - [Narrative and setting — intentionally unfinished](docs/NARRATIVE_STATUS.md)
+- [Creative direction — monumentality and refuge](docs/CREATIVE_DIRECTION.md)
+- [Experience structure and sensory studies](docs/EXPERIENCE_DIRECTION.md)
 - [Visual identity](docs/VISUAL_IDENTITY.md)
 - [Audio identity](docs/AUDIO_IDENTITY.md)
 - [Campaigns and acceptance gates](docs/ROADMAP.md)
@@ -28,7 +30,7 @@ Rust, a dependency-free movement core and optional SDL2 native test room. Native
 cargo test --locked
 ```
 
-Use the pinned development environment in [tooling notes](docs/TOOLING.md) when working locally. The headless core runs without SDL2; the native prototype is launched with `bash scripts/playtest.sh` (Nix, host verification pending). A/D or arrows to move, Space to jump, R to reset, Escape to pause/back. Menus support keyboard, mouse and SDL controller input. Audio levels persist in the local platformer-lab configuration. Prototype art and geometry are non-canonical. CI validates both paths.
+Use the pinned development environment in [tooling notes](docs/TOOLING.md) when working locally. The headless core runs without SDL2; the native prototype is launched with `bash scripts/playtest.sh` (Nix, verified on the owner's desktop). A/D or arrows to move, Space to jump, R to reset, Escape to pause/back. Menus support keyboard, mouse and SDL controller input. Audio levels persist in the local platformer-lab configuration. Prototype art and geometry are non-canonical. CI validates both paths.
 
 ## License
 
@@ -36,4 +38,4 @@ Original repository material is licensed under the [Permissive Commercial Licens
 
 ## First slice review
 
-The first room has passed its automated technical gate ([CI 48703336290](https://github.com/sguzman/platformer-lab/actions/runs/48703336290)). See [one consolidated playtest](docs/PLAYTEST.md), [actual gameplay captures](docs/evidence/p02-pass2/README.md) and [menu captures](docs/evidence/p04/README.md). Owner acceptance is pending; no further content is planned before that decision.
+The first room has passed its automated technical gate ([CI 48703336290](https://github.com/sguzman/platformer-lab/actions/runs/48703336290)). See [one consolidated playtest](docs/PLAYTEST.md), [actual gameplay captures](docs/evidence/p02-pass2/README.md) and [menu captures](docs/evidence/p04/README.md). Owner desktop launch and traversal passed; the reported background audio defect was fixed and retested. The pre-story creative direction is now formalized. Production art, story and new content require separate owner approval.

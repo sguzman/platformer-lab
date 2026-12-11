@@ -15,3 +15,6 @@ Cities, rugged mountains, ruins and other monumental landscapes are examples of 
 - Do not ask the owner to settle the story to unblock technical or artistic work. No narrative acceptance gate for the first playable slice.
 
 This reservation overrides any earlier suggestive language in initial concept studies. Only an explicit owner decision can establish canon. Record that decision when it is provided; until then, leave this section unfinished.
+
+## Creative direction update — 2026-12-11
+The owner approved bold color-led levels, large-monitor scenic beauty and contrast between oppressive traversal and warm, cozy, secure communal coexistence. Possible village/group refuge, intermediate saving or level launch are experiential ideas, not decisions about inhabitants, architecture, world map, story, mechanics or progression. No narrative assumptions follow from the new art/audio doctrine. See [creative direction](CREATIVE_DIRECTION.md) and [experience studies](EXPERIENCE_DIRECTION.md).
