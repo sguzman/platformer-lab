@@ -33,3 +33,7 @@ Use the pinned development environment in [tooling notes](docs/TOOLING.md) when 
 ## License
 
 Original repository material is licensed under the [Permissive Commercial License (PCL), Version 1.0 — Draft 2](LICENSE). Third-party assets retain their own licenses and are tracked separately.
+
+## First slice review
+
+The first room has passed its automated technical gate ([CI 48703336290](https://github.com/sguzman/platformer-lab/actions/runs/48703336290)). See [one consolidated playtest](docs/PLAYTEST.md), [actual gameplay captures](docs/evidence/p02-pass2/README.md) and [menu captures](docs/evidence/p04/README.md). Owner acceptance is pending; no further content is planned before that decision.
