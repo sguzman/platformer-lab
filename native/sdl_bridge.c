@@ -4,7 +4,16 @@
 
 static SDL_Window *window;
 static SDL_Renderer *renderer;
-static int jump_edge, reset_edge, quit_edge;
+static SDL_GameController *controller;
+static void connect_controller(void) {
+    if (controller) return;
+    for (int i = 0; i < SDL_NumJoysticks(); i++) {
+        if (SDL_IsGameController(i)) {
+            controller = SDL_GameControllerOpen(i);
+            if (controller) break;
+        }
+    }
+}
 
 int pl_open(void) {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) goto fail;
@@ -17,6 +26,7 @@ int pl_open(void) {
     if (!renderer) goto fail;
     if (SDL_RenderSetLogicalSize(renderer, 960, 540) != 0) goto fail;
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    connect_controller();
     SDL_Log("renderer initialized");
     return 1;
 fail:
@@ -29,20 +39,48 @@ fail:
 
 int pl_poll(void) {
     SDL_Event event;
-    jump_edge = reset_edge = quit_edge = 0;
+    int edges = 0;
     while (SDL_PollEvent(&event)) {
-        if (event.type == SDL_QUIT) quit_edge = 1;
+        if (event.type == SDL_QUIT) edges |= 16;
+        if (event.type == SDL_CONTROLLERDEVICEADDED) connect_controller();
+        if (event.type == SDL_CONTROLLERDEVICEREMOVED && controller &&
+            SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controller)) == event.cdevice.which) {
+            SDL_GameControllerClose(controller); controller = NULL; connect_controller();
+        }
         if (event.type == SDL_KEYDOWN && !event.key.repeat) {
             SDL_Keycode key = event.key.keysym.sym;
-            if (key == SDLK_SPACE || key == SDLK_UP || key == SDLK_w) jump_edge = 1;
-            if (key == SDLK_r) reset_edge = 1;
-            if (key == SDLK_ESCAPE) quit_edge = 1;
+            if (key == SDLK_SPACE || key == SDLK_UP || key == SDLK_w) edges |= 4;
+            if (key == SDLK_r) edges |= 8;
+            if (key == SDLK_ESCAPE) edges |= 32;
+            if (key == SDLK_UP || key == SDLK_w) edges |= 64;
+            if (key == SDLK_DOWN || key == SDLK_s) edges |= 128;
+            if (key == SDLK_LEFT || key == SDLK_a) edges |= 256;
+            if (key == SDLK_RIGHT || key == SDLK_d) edges |= 512;
+            if (key == SDLK_RETURN || key == SDLK_SPACE) edges |= 1024;
+        }
+        if (event.type == SDL_CONTROLLERBUTTONDOWN && controller &&
+            event.cbutton.which == SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controller))) {
+            switch (event.cbutton.button) {
+                case SDL_CONTROLLER_BUTTON_A: edges |= 4 | 1024; break;
+                case SDL_CONTROLLER_BUTTON_B: case SDL_CONTROLLER_BUTTON_START: edges |= 32; break;
+                case SDL_CONTROLLER_BUTTON_Y: edges |= 8; break;
+                case SDL_CONTROLLER_BUTTON_DPAD_UP: edges |= 64; break;
+                case SDL_CONTROLLER_BUTTON_DPAD_DOWN: edges |= 128; break;
+                case SDL_CONTROLLER_BUTTON_DPAD_LEFT: edges |= 256; break;
+                case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: edges |= 512; break;
+                default: break;
+            }
         }
     }
     const Uint8 *keys = SDL_GetKeyboardState(NULL);
     int left = keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT];
     int right = keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT];
-    return left | (right << 1) | (jump_edge << 2) | (reset_edge << 3) | (quit_edge << 4);
+    if (controller) {
+        Sint16 axis = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTX);
+        left |= axis < -10000 || SDL_GameControllerGetButton(controller, SDL_CONTROLLER_BUTTON_DPAD_LEFT);
+        right |= axis > 10000 || SDL_GameControllerGetButton(controller, SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+    }
+    return edges | left | (right << 1);
 }
 
 void pl_rect(float x, float y, float w, float h, uint32_t rgba) {
@@ -73,6 +111,8 @@ int pl_capture(const char *path) {
     return ok;
 }
 void pl_close(void) {
+    if (controller) SDL_GameControllerClose(controller);
+    controller = NULL;
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();

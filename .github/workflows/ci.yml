@@ -15,7 +15,7 @@ jobs:
           rustc --version
           cargo --version
           cargo fmt --all
-          for file in src/main.rs src/audio.rs; do
+          for file in src/main.rs src/audio.rs src/menu.rs; do
             base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
           done
           cargo test --locked
@@ -30,6 +30,7 @@ jobs:
           pkg-config --modversion sdl2
           cargo build --locked --features native
           cargo clippy --locked --features native --all-targets -- -D warnings
+          cargo test --locked --features native
           bash -n scripts/playtest.sh scripts/render-audio.sh
       - name: Audio mixing and dummy device smoke
         run: |
@@ -50,12 +51,35 @@ jobs:
             window=$(xdotool search --sync --onlyvisible --pid "$pid" | head -n1)
             xdotool windowfocus --sync "$window"
             sleep 0.3
+            xdotool key Down
+            sleep 0.15
+            xdotool key Return
+            sleep 0.15
+            xdotool key Right
+            sleep 0.15
+            xdotool key Escape
+            sleep 0.15
+            xdotool key Return
+            sleep 0.2
             xdotool key space
             sleep 0.9
             xdotool key r
             sleep 0.2
             xdotool key Escape
+            sleep 0.2
+            xdotool key Return
+            sleep 0.2
+            xdotool key Escape
+            sleep 0.2
+            xdotool key Up
+            sleep 0.15
+            xdotool key Return
+            sleep 0.2
+            xdotool key Escape
             wait "$pid"
+            grep -q "screen: Settings" artifacts/keyboard.log
+            grep -Fq "audio-levels: [70, 25, 70]" artifacts/keyboard.log
+            grep -q "screen: Pause" artifacts/keyboard.log
             grep -q "movement-event: Jumped" artifacts/keyboard.log
             grep -q "movement-event: Landed" artifacts/keyboard.log
             grep -q "movement-event: Reset" artifacts/keyboard.log

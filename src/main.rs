@@ -1,5 +1,6 @@
 //! Native test room. The C bridge only handles SDL window, input and primitives.
 mod audio;
+mod menu;
 mod scene;
 
 use platformer_lab::{
@@ -115,42 +116,62 @@ fn main() {
         }
         panic!("test route did not reach exit");
     }
-    display.title("Platformer Lab | A/D or arrows: move | Space: jump | R: reset | Esc: close");
+    display.title("Platformer Lab");
     let mut audio = audio::Audio::new();
-    let start = Instant::now();
-    let mut last = start;
+    let mut menu = menu::Menu::new();
+    let mut sim_time = 0.0_f32;
+    menu.go(menu::Screen::Title);
+    let mut last = Instant::now();
     let mut accumulator = 0.0_f32;
     let mut jump = false;
     let mut reset = false;
     loop {
         let frame_start = Instant::now();
         let keys = display.poll();
-        if keys & 16 != 0 {
-            break;
-        }
-        jump |= keys & 4 != 0;
-        reset |= keys & 8 != 0;
-        let axis = f32::from((keys & 2 != 0) as u8) - f32::from((keys & 1 != 0) as u8);
-        accumulator += (frame_start - last).as_secs_f32().min(0.1);
-        last = frame_start;
-        while accumulator >= DT {
-            let event = room.step(Input { axis, jump, reset });
-            report(event);
-            audio.event(event);
-            audio.movement(room.player.grounded && room.player.vx.abs() > 20.0 && !room.complete);
-            if event == Event::ReachedExit {
-                display.title("Platformer Lab | Exit reached | R: reset | Esc: close");
-            } else if event == Event::Reset {
-                display.title(
-                    "Platformer Lab | A/D or arrows: move | Space: jump | R: reset | Esc: close",
-                );
+        let previous = menu.screen;
+        match menu.input(keys, audio.levels()) {
+            menu::Action::Quit => break,
+            menu::Action::Restart => {
+                room = Room::default();
+                sim_time = 0.0;
             }
+            menu::Action::Levels(levels) => {
+                audio.set_levels(levels);
+                println!("audio-levels: {levels:?}");
+            }
+            menu::Action::None => {}
+        }
+        audio.scene(menu.title_music());
+        let elapsed = (frame_start - last).as_secs_f32().min(0.1);
+        last = frame_start;
+        if menu.screen != previous {
+            audio.cue(audio::Cue::Menu);
+            accumulator = 0.0;
             jump = false;
             reset = false;
-            accumulator -= DT;
+        } else if menu.screen == menu::Screen::Playing {
+            jump |= keys & 4 != 0;
+            reset |= keys & 8 != 0;
+            let axis = f32::from((keys & 2 != 0) as u8) - f32::from((keys & 1 != 0) as u8);
+            accumulator += elapsed;
+            while accumulator >= DT {
+                let event = room.step(Input { axis, jump, reset });
+                report(event);
+                audio.event(event);
+                audio.movement(room.player.grounded && room.player.vx.abs() > 20.0 && !room.complete);
+                sim_time += DT;
+                jump = false;
+                reset = false;
+                accumulator -= DT;
+                if event == Event::ReachedExit {
+                    menu.go(menu::Screen::Complete);
+                    break;
+                }
+            }
         }
         audio.pump();
-        draw(&room, start.elapsed().as_secs_f32());
+        draw(&room, sim_time);
+        menu::draw(&menu, audio.levels());
         unsafe { pl_present() }
         // Software renderer fallback should not spin at maximum CPU.
         if let Some(remaining) = Duration::from_millis(8).checked_sub(frame_start.elapsed()) {
