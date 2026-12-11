@@ -214,10 +214,7 @@ pub fn inhabitant(
 }
 
 /// Decorative activity only; no NPC pathfinding, collision or task simulation.
-pub fn communal_activity(
-    mut rect: impl FnMut(f32, f32, f32, f32, u32),
-    time: f32,
-) {
+pub fn communal_activity(mut rect: impl FnMut(f32, f32, f32, f32, u32), time: f32) {
     // A resident carries a small basket between two nearby houses.
     let phase = time * 0.38;
     let x = 650.0 + phase.sin() * 45.0;

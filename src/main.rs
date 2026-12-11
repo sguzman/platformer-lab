@@ -210,11 +210,23 @@ fn draw_opening(o: &Opening, time: f32) {
         scene::player(rect, p, time, LANDING.with(|v| v.get()));
         let (objective, speaker, line) = match o.beat {
             Beat::Home => ("FIND THE WORKER BY THE LEFT HOUSE", "", ""),
-            Beat::Friction => ("TALK AGAIN TO THE WORKER", "MC / WORKER", "I COULD FIX THINGS. / WE NEED HANDS IN THE FIELD."),
+            Beat::Friction => (
+                "TALK AGAIN TO THE WORKER",
+                "MC / WORKER",
+                "I COULD FIX THINGS. / WE NEED HANDS IN THE FIELD.",
+            ),
             Beat::Request => ("TALK AT THE HEARTH", "WORKER", "THE WATER PUMP HAS FAILED."),
-            Beat::Ready => ("HEAD TO THE RIGHT GATE", "MC", "I WANTED TO STUDY. I WILL GO FIND THE PART."),
+            Beat::Ready => (
+                "HEAD TO THE RIGHT GATE",
+                "MC",
+                "I WANTED TO STUDY. I WILL GO FIND THE PART.",
+            ),
             Beat::Return => ("RETURN TO THE PUMP BY THE HEARTH", "", ""),
-            Beat::Repaired => ("PUMP REPAIRED - EXPLORE OR PAUSE", "WORKER", "THAT SAVES US HOURS EACH DAY."),
+            Beat::Repaired => (
+                "PUMP REPAIRED - EXPLORE OR PAUSE",
+                "WORKER",
+                "THAT SAVES US HOURS EACH DAY.",
+            ),
             Beat::Travel => unreachable!(),
         };
         // Compact objective above; dialogue below the walkable ground, not over architecture.

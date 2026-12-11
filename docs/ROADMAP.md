@@ -37,7 +37,7 @@ For any gate: code/docs committed, actual checks recorded, remaining uncertainty
 |---|---|---|
 | P12 | Character presentation | Technical gate passed (48864797417); owner review batched |
 | P13 | Environmental enrichment | Technical gate passed (48870457156); owner review batched |
-| P14 | Communal life and narrative presentation | Initial implementation; verification pending |
-| P15 | Traversal enrichment | Pending |
+| P14 | Communal life and narrative presentation | Technical gate passed (48872330604); owner review batched |
+| P15 | Traversal enrichment | Next |
 | P16 | Technology refinement | Pending |
 | P17 | Integrated review | Pending |
