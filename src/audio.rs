@@ -28,7 +28,7 @@ fn wave(path: &Path) -> Option<Vec<[i16; 2]>> {
         || data.len() > 32_000_044
         || &data[..4] != b"RIFF"
         || &data[8..16] != b"WAVEfmt "
-        || &data[16..24] != [16, 0, 0, 0, 1, 0, 2, 0]
+        || data[16..24] != [16, 0, 0, 0, 1, 0, 2, 0]
         || u32::from_le_bytes(data[24..28].try_into().ok()?) != RATE as u32
         || &data[32..40] != b"\x04\x00\x10\x00data"
         || u32::from_le_bytes(data[4..8].try_into().ok()?) as usize != data.len() - 8
@@ -39,7 +39,9 @@ fn wave(path: &Path) -> Option<Vec<[i16; 2]>> {
     }
     Some(
         data[44..]
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|b| {
                 [
                     i16::from_le_bytes([b[0], b[1]]),
@@ -94,7 +96,7 @@ impl Mixer {
     }
 
     fn fill(&mut self, output: &mut [i16]) {
-        for frame in output.chunks_exact_mut(2) {
+        for frame in output.as_chunks_mut::<2>().0 {
             let target = self.scene as f32;
             self.blend += (target - self.blend).clamp(-0.00004, 0.00004);
             for (gain, level) in self.gains.iter_mut().zip(self.levels) {
