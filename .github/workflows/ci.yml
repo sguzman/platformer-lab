@@ -29,6 +29,22 @@ jobs:
           cargo clippy --locked --features native --all-targets -- -D warnings
           cargo test --locked --features native
           bash -n scripts/playtest.sh scripts/render-audio.sh
+      - name: Launcher argument forwarding regression
+        run: |
+          mkdir -p artifacts
+          # Exercise the actual launcher shell body with the CI-installed dependencies.
+          # Only Nix environment provisioning is substituted.
+          mkdir -p /tmp/launcher-qa-bin
+          cat > /tmp/launcher-qa-bin/nix <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          while [[ "$1" != --command ]]; do shift; done
+          shift
+          exec "$@"
+          EOF
+          chmod +x /tmp/launcher-qa-bin/nix
+          PATH="/tmp/launcher-qa-bin:$PATH" xvfb-run -a bash scripts/playtest.sh --qa-opening | tee artifacts/launcher.log
+          grep -qx native-opening-complete artifacts/launcher.log
       - name: Virtual controller input smoke
         run: |
           cc -Wall -Wextra -Werror native/sdl_bridge.c native/controller_qa.c $(pkg-config --cflags --libs sdl2) -o /tmp/controller-qa

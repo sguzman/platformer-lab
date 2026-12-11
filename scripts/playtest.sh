@@ -7,5 +7,5 @@ exec nix develop --impure --file shell.nix --command bash -c '
   pkg-config --modversion sdl2
   pkg-config --cflags --libs sdl2
   if ! bash scripts/render-audio.sh; then echo "Optional soundtrack render failed" >&2; fi
-  cargo run --locked --features native --bin platformer-lab "$@"
+  cargo run --locked --features native --bin platformer-lab -- "$@"
 ' play "$@"

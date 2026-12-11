@@ -114,3 +114,6 @@ CI 48823685079 passed both jobs, including live SDL keyboard/mouse sequence thro
 
 ## P11 final technical verification — owner QA gate
 Strict archival CI 48824272612 completed successfully on c3e2740. All approved P06–P11 technical deliverables and available automated verification complete. Stop implementation here. Owner desktop playtest required per docs/OPENING_STUDY.md; subjective art/music/narrative, host performance and optional physical controller remain unverified. No later acts, additional features or release work authorized.
+
+## P11 owner launch blocker / correction
+Owner pulled 1aed22b successfully; SDL pkg-config and six soundtrack renders succeeded on host, but Cargo rejected --opening because launcher omitted the -- argument delimiter. Corrected scripts/playtest.sh and added CI launcher regression exercising the actual script with only Nix provisioning substituted. No gameplay changes. Host retry and new CI pending; owner QA gate remains open.
