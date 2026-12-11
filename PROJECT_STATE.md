@@ -63,3 +63,6 @@ Owner approved a documentation pass: strong bold dominant color identity per tra
 
 ## Narrative workshop opened — 2026-12-11
 Owner is exploring a post-AI competitive-optimization collapse, ambiguous AI restart ending, a family-sent journey for a mundane domestic repair and sincere technological optimism rooted in improved everyday lives. Recorded these as owner-supplied candidates, separated from proposed thematic synthesis and unresolved questions, in docs/NARRATIVE_WORKSHOP.md. No canon, code, assets, mechanics or new production campaigns established. Continue discussion with owner; next decision remains open.
+
+## Narrative workshop — tools, Will and communal hearth
+Owner added useful technology accumulation (including possible weapons), Schopenhauer's self-consuming Will as analogy for competitive AI agents sharing model ancestry, and stubborn small communities as the social foundation of specialization and recurrent recovery. Recorded owner ideas separately from suggestions and philosophical grounding in docs/NARRATIVE_WORKSHOP.md. No combat, tool system, literal AI ontology, canon or new production work approved.
