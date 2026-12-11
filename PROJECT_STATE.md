@@ -66,3 +66,6 @@ Owner is exploring a post-AI competitive-optimization collapse, ambiguous AI res
 
 ## Narrative workshop — tools, Will and communal hearth
 Owner added useful technology accumulation (including possible weapons), Schopenhauer's self-consuming Will as analogy for competitive AI agents sharing model ancestry, and stubborn small communities as the social foundation of specialization and recurrent recovery. Recorded owner ideas separately from suggestions and philosophical grounding in docs/NARRATIVE_WORKSHOP.md. No combat, tool system, literal AI ontology, canon or new production work approved.
+
+## Narrative workshop — opening labor/aspiration conflict
+Owner proposed early tension between the protagonist's wish to contribute intellectually and family/elders prioritizing farming or foraging, followed by domestic device failure and reluctant agreement to send him on a retrieval journey. Recorded separately from assistant dramatic suggestions in docs/NARRATIVE_WORKSHOP.md. No fixed device, dialogue, family structure, mechanics or canon lock.
