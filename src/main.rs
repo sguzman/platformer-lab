@@ -96,23 +96,45 @@ fn draw(room: &Room, time: f32, study: scenic::Study) {
 }
 fn draw_tool(s: &ToolStudy, time: f32) {
     draw(&s.room, time, scenic::Study::Violet);
+    let pulse = (time * 3.0).sin() * 0.5 + 0.5;
     if !s.acquired {
-        rect(TOOL_X - 9.0, 400.0, 18.0, 20.0, 0xe3c47aff);
+        // A small recovered instrument on a low plinth.
+        rect(TOOL_X - 13.0, 414.0, 26.0, 6.0, 0x48394fff);
+        rect(TOOL_X - 9.0, 399.0, 18.0, 15.0, 0x30283eff);
+        rect(TOOL_X - 7.0, 401.0, 14.0, 11.0, 0xa88b62ff);
+        rect(TOOL_X - 4.0, 403.0, 8.0, 6.0, 0xf2d99aff);
+        rect(TOOL_X - 2.0, 394.0 - pulse * 3.0, 4.0, 2.0, 0xe3c47aff);
     }
-    rect(500.0, 397.0, 12.0, 23.0, 0xb69a67ff);
+    // Console state is visually distinct even without sound.
+    rect(497.0, 402.0, 18.0, 18.0, 0x30283eff);
+    rect(495.0, 396.0, 22.0, 8.0, 0x92795aff);
+    rect(499.0, 398.0, 14.0, 4.0, if s.deployed { 0x8fdbbcff } else if s.acquired { 0xe3c47aff } else { 0x63556aff });
     if s.deployed {
-        rect(BRIDGE.x, BRIDGE.y, BRIDGE.w, BRIDGE.h, 0x3c3448ff);
+        rect(BRIDGE.x, BRIDGE.y, BRIDGE.w, 8.0, 0x514258ff);
         rect(BRIDGE.x, BRIDGE.y, BRIDGE.w, 3.0, 0xe3c47aff);
+        rect(BRIDGE.x, BRIDGE.y + 8.0, BRIDGE.w, 4.0, 0x2e253fff);
+        for i in 0..5 {
+            let x = BRIDGE.x + 4.0 + i as f32 * 12.0;
+            rect(x, BRIDGE.y + 12.0, 3.0, 24.0, 0x65536eff);
+            rect(x + 3.0, BRIDGE.y + 16.0, 9.0, 2.0, 0x8c7392ff);
+        }
+        // Dark supporting mass matches the collision extent.
+        rect(BRIDGE.x, BRIDGE.y + 36.0, BRIDGE.w, BRIDGE.h - 36.0, 0x342a49ff);
+        rect(BRIDGE.x, BRIDGE.y + 36.0, BRIDGE.w, 2.0, 0x65536eff);
     }
     let p = s.room.player;
     scene::player(rect, p, time, LANDING.with(|v| v.get()));
+    if s.acquired {
+        // Persistent recovered-tool indicator; no general inventory.
+        rect(p.x - 7.0, p.y - 16.0, 3.0, 5.0, 0xe3c47aff);
+    }
     rect(12.0, 10.0, 670.0, 42.0, 0x161719e0);
     let line = if !s.acquired {
         "RECOVER BRIDGE TOOL - E / X NEAR DEVICE"
     } else if s.deployed {
         "BRIDGE DEPLOYED - E / X AT CONSOLE TO RETRACT"
     } else {
-        "TOOL READY - E / X AT CONSOLE"
+        "TOOL RECOVERED - E / X AT GOLD CONSOLE"
     };
     menu::text(22.0, 20.0, 1.7, line, 0xf4d7b5ff);
 }
@@ -408,6 +430,25 @@ fn main() {
         }
         panic!("opening replay incomplete");
     }
+    if args.iter().any(|s| s == "--qa-technology-detail") {
+        let mut shown = ToolStudy::default();
+        shown.room.player = platformer_lab::Player::on_floor(455.0, 420.0);
+        draw_tool(&shown, 0.0);
+        assert!(display.capture("artifacts/technology-discovery.bmp"));
+        shown.interact();
+        assert!(shown.acquired);
+        shown.room.player = platformer_lab::Player::on_floor(500.0, 420.0);
+        draw_tool(&shown, 0.0);
+        assert!(display.capture("artifacts/technology-recovered.bmp"));
+        shown.interact();
+        assert!(shown.deployed);
+        draw_tool(&shown, 0.0);
+        assert!(display.capture("artifacts/technology-deployed.bmp"));
+        shown.interact();
+        assert!(!shown.deployed);
+        println!("native-technology-detail-passed");
+        return;
+    }
     if args.iter().any(|s| s == "--qa-tool") {
         let (_, before_ticks, before_jumps) = tool_route(false);
         let (after, after_ticks, after_jumps) = tool_route(true);
@@ -645,7 +686,13 @@ fn main() {
                     activate |= (235.0..725.0).contains(&x) && (347.0..387.0).contains(&y);
                 }
                 if activate && opening.can_interact() {
+                    let previous_tool = opening.tool;
                     opening.interact();
+                    if previous_tool.acquired != opening.tool.acquired {
+                        audio.cue(audio::Cue::Recover);
+                    } else if previous_tool.deployed != opening.tool.deployed {
+                        audio.cue(audio::Cue::Deploy);
+                    }
                     println!(
                         "opening-interaction: {:?} acquired={} deployed={}",
                         opening.beat, opening.tool.acquired, opening.tool.deployed
@@ -653,7 +700,13 @@ fn main() {
                 }
             }
             if technology && keys & 4096 != 0 {
+                let previous_tool = tool;
                 tool.interact();
+                if previous_tool.acquired != tool.acquired {
+                    audio.cue(audio::Cue::Recover);
+                } else if previous_tool.deployed != tool.deployed {
+                    audio.cue(audio::Cue::Deploy);
+                }
             }
             jump |= keys & 4 != 0;
             reset |= keys & 8 != 0;

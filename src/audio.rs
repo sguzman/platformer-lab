@@ -51,6 +51,8 @@ pub enum Cue {
     Reset,
     Exit,
     Menu,
+    Recover,
+    Deploy,
 }
 
 fn wave(path: &Path) -> Option<Vec<[i16; 2]>> {
@@ -92,6 +94,8 @@ fn cue_sample(cue: Cue, age: usize) -> Option<f32> {
         Cue::Reset => (0.25, 110.0, 0.04),
         Cue::Exit => (0.7, 220.0, 0.055),
         Cue::Menu => (0.09, 330.0, 0.025),
+        Cue::Recover => (0.45, 440.0, 0.04),
+        Cue::Deploy => (0.32, 145.0, 0.055),
     };
     if t >= duration {
         return None;
@@ -384,6 +388,8 @@ pub fn qa() {
         Cue::Reset,
         Cue::Exit,
         Cue::Menu,
+        Cue::Recover,
+        Cue::Deploy,
     ] {
         assert_eq!(cue_sample(cue, 0), Some(0.0));
         assert!(cue_sample(cue, 100).is_some());
