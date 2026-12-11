@@ -9,6 +9,7 @@ unsafe extern "C" {
     fn pl_poll() -> i32;
     fn pl_rect(x: f32, y: f32, w: f32, h: f32, rgba: u32);
     fn pl_clear(rgba: u32);
+    fn pl_triangle(ax: f32, ay: f32, bx: f32, by: f32, cx: f32, cy: f32, rgba: u32);
     fn pl_present();
     fn pl_title(title: *const c_char);
     fn pl_capture(path: *const c_char) -> i32;
@@ -43,13 +44,17 @@ fn rect(x: f32, y: f32, w: f32, h: f32, color: u32) {
 }
 fn draw(room: &Room, time: f32) {
     unsafe { pl_clear(0x13212eff) }
-    scene::background(rect, room.player.x);
+    scene::background(rect, |a, b, c, color| unsafe {
+        pl_triangle(a.0, a.1, b.0, b.1, c.0, c.1, color)
+    }, room.player.x);
     for r in SOLIDS {
         rect(r.x, r.y, r.w, r.h, 0x080f18ff);
         rect(r.x, r.y, r.w, 2.0, 0x68859aff);
         rect(r.x, r.y + 2.0, r.w, 7.0, 0x22394bff);
     }
-    rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x37546bff);
+    rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x172938ff);
+    rect(EXIT.x + 3.0, EXIT.y + 4.0, EXIT.w - 6.0, EXIT.h - 4.0, 0x78d6e51c);
+    rect(EXIT.x + 2.0, EXIT.y + 2.0, 2.0, EXIT.h - 2.0, 0x78d6e5b0);
     rect(EXIT.x + 2.0, EXIT.y + 2.0, EXIT.w - 4.0, 2.0, 0x78d6e5ff);
     let p = room.player;
     scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
@@ -72,9 +77,15 @@ fn main() {
     if qa {
         draw(&room, 0.0);
         assert!(display.capture("artifacts/room-start.bmp"));
-        for _ in 0..1200 {
+        let mut captured_jump = false;
+        for tick in 0..1200 {
             let input = test_route(&room);
             report(room.step(input));
+            if !captured_jump && room.player.y < 380.0 && !room.player.grounded {
+                draw(&room, tick as f32 * DT);
+                assert!(display.capture("artifacts/room-jump.bmp"));
+                captured_jump = true;
+            }
             if room.complete {
                 draw(&room, 0.0);
                 assert!(display.capture("artifacts/room-exit.bmp"));

@@ -8,8 +8,9 @@ static int jump_edge, reset_edge, quit_edge;
 
 int pl_open(void) {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) goto fail;
+    const int small = SDL_getenv("PL_SMALL_QA") != NULL;
     window = SDL_CreateWindow("Platformer Lab | Movement test", SDL_WINDOWPOS_CENTERED,
-                              SDL_WINDOWPOS_CENTERED, 960, 540, SDL_WINDOW_RESIZABLE);
+                              SDL_WINDOWPOS_CENTERED, small ? 640 : 960, small ? 360 : 540, SDL_WINDOW_RESIZABLE);
     if (!window) goto fail;
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
@@ -48,6 +49,12 @@ void pl_rect(float x, float y, float w, float h, uint32_t rgba) {
     SDL_FRect rect = {x, y, w, h};
     SDL_SetRenderDrawColor(renderer, rgba >> 24, rgba >> 16, rgba >> 8, rgba);
     SDL_RenderFillRectF(renderer, &rect);
+}
+void pl_triangle(float ax, float ay, float bx, float by, float cx, float cy, uint32_t rgba) {
+    SDL_Color color = {rgba >> 24, rgba >> 16, rgba >> 8, rgba};
+    SDL_Vertex v[3] = {{{ax, ay}, color, {0, 0}}, {{bx, by}, color, {0, 0}},
+                       {{cx, cy}, color, {0, 0}}};
+    SDL_RenderGeometry(renderer, NULL, v, 3, NULL, 0);
 }
 void pl_clear(uint32_t rgba) {
     SDL_SetRenderDrawColor(renderer, rgba >> 24, rgba >> 16, rgba >> 8, rgba);

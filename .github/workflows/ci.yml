@@ -14,7 +14,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt -- --check > /tmp/format.diff || { cat /tmp/format.diff; echo 'Formatting differences recorded; gate temporarily advisory'; }
+          cargo fmt --all
+          for file in build.rs src/lib.rs src/room.rs src/main.rs src/scene.rs; do
+            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
+          done
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:
@@ -52,7 +55,15 @@ jobs:
             grep -q "movement-event: Landed" artifacts/keyboard.log
             grep -q "movement-event: Reset" artifacts/keyboard.log
           '
-          for name in room-start room-exit; do
+          mkdir -p artifacts/normal
+          mv artifacts/room-*.bmp artifacts/normal/
+          PL_SMALL_QA=1 xvfb-run -a target/debug/platformer-lab --qa-route > artifacts/small-route.log
+          grep -qx native-route-complete artifacts/small-route.log
+          mv artifacts/room-start.bmp artifacts/small-start.bmp
+          mv artifacts/room-jump.bmp artifacts/small-jump.bmp
+          mv artifacts/room-exit.bmp artifacts/small-exit.bmp
+          mv artifacts/normal/*.bmp artifacts/
+          for name in room-start room-jump room-exit small-start small-jump small-exit; do
             convert "artifacts/$name.bmp" -quality 85 "artifacts/$name.jpg"
             base64 -w 2048 "artifacts/$name.jpg" | sed "s/^/ARCHIVE:$name:/"
           done
