@@ -283,7 +283,6 @@ impl Audio {
     pub fn scene(&mut self, title: bool) {
         self.mixer.lock().expect("audio mixer").scene = usize::from(!title);
     }
-
 }
 
 impl Drop for Audio {
@@ -329,7 +328,13 @@ pub fn qa() {
     let mut audio = Audio::new();
     assert!(audio.worker.is_some());
     assert!(
-        audio.mixer.lock().expect("audio mixer").tracks.iter().all(|v| !v.is_empty())
+        audio
+            .mixer
+            .lock()
+            .expect("audio mixer")
+            .tracks
+            .iter()
+            .all(|v| !v.is_empty())
     );
     audio.scene(true);
     audio.cue(Cue::Menu);
@@ -340,7 +345,10 @@ pub fn qa() {
     let before = audio.playback.blocks.load(Ordering::Relaxed);
     thread::sleep(Duration::from_millis(750));
     let after = audio.playback.blocks.load(Ordering::Relaxed);
-    assert!(after > before + 15, "audio worker stopped feeding while main slept");
+    assert!(
+        after > before + 15,
+        "audio worker stopped feeding while main slept"
+    );
     assert!(!audio.playback.failed.load(Ordering::Relaxed));
     assert_eq!(audio.playback.empty_queue.load(Ordering::Relaxed), 0);
     println!("audio-background-qa-passed: {before} -> {after} blocks");
