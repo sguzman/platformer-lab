@@ -67,6 +67,7 @@ fn draw(room: &Room, time: f32, study: scenic::Study) {
         |a, b, c, color| unsafe { pl_triangle(a.0, a.1, b.0, b.1, c.0, c.1, color) },
         |x, y, w, h, top, bottom| unsafe { pl_gradient(x, y, w, h, top, bottom) },
         room.player.x,
+        time,
     );
     let [ground, edge, face] = study.palette();
     for r in SOLIDS {
@@ -125,6 +126,7 @@ fn draw_refuge_world(r: &Refuge, time: f32) {
         |a, b, c, color| unsafe { pl_triangle(a.0, a.1, b.0, b.1, c.0, c.1, color) },
         |x, y, w, h, top, bottom| unsafe { pl_gradient(x, y, w, h, top, bottom) },
         r.player.x,
+        time,
     );
     let [ground, edge, face] = study.palette();
     rect(0.0, 440.0, 960.0, 100.0, ground);
@@ -392,6 +394,18 @@ fn main() {
             assert!(display.capture(&format!("artifacts/character-{name}.bmp")));
         }
         println!("native-character-poses-passed");
+        return;
+    }
+    if args.iter().any(|s| s == "--qa-environment") {
+        for (name, time) in [("early", 0.0), ("late", 9.0)] {
+            if matches!(study, scenic::Study::Refuge) {
+                draw_refuge_world(&refuge, time);
+            } else {
+                draw(&room, time, study);
+            }
+            assert!(display.capture(&format!("artifacts/environment-{name}.bmp")));
+        }
+        println!("native-environment-passed");
         return;
     }
     if args.iter().any(|s| s == "--qa-scenic") {

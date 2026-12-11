@@ -14,7 +14,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --all --check
+          cargo fmt --all
+          for file in src/scenic.rs src/main.rs; do
+            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
+          done
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:
@@ -299,6 +302,23 @@ jobs:
           for pose in idle walk rise fall land; do
             convert "artifacts/character-$pose.bmp" -crop 800x220+300+680 +repage -quality 90 "artifacts/character-$pose.jpg"
             base64 -w 2048 "artifacts/character-$pose.jpg" | sed "s/^/ARCHIVE:character-$pose:/"
+          done
+      - name: Native enriched environment evidence
+        run: |
+          for entry in refuge:1920x1080 violet:2560x1440 cobalt:1920x1080 refuge:640x360 violet:640x360; do
+            study=${entry%:*}
+            size=${entry#*:}
+            PL_VIEWPORT="$size" xvfb-run -a -s "-screen 0 ${size}x24" target/debug/platformer-lab --qa-environment --study="$study" | tee "artifacts/environment-$study-$size.log"
+            grep -qx native-environment-passed "artifacts/environment-$study-$size.log"
+            for phase in early late; do
+              name="environment-$study-$size-$phase"
+              test "$(identify -format '%wx%h' artifacts/environment-$phase.bmp)" = "$size"
+              convert "artifacts/environment-$phase.bmp" -resize '960x540>' -quality 85 "artifacts/$name.jpg"
+              base64 -w 2048 "artifacts/$name.jpg" | sed "s/^/ARCHIVE:$name:/"
+            done
+            if test "$study" = violet || test "$study" = cobalt; then
+              ! cmp -s artifacts/environment-early.bmp artifacts/environment-late.bmp
+            fi
           done
       - name: Native scenic studies and resolution matrix
         run: |

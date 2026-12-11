@@ -71,7 +71,7 @@ fn arc(
         );
     }
 }
-fn cobalt(_rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
+fn cobalt(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32, time: f32) {
     let far = (x - 480.0) * 0.018;
     let near = (x - 480.0) * 0.05;
     grad(0.0, 0.0, 960.0, 540.0, 0x101b53ff, 0x83c9efff);
@@ -146,6 +146,15 @@ fn cobalt(_rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
             );
         }
     }
+    // Remote infrastructure, deliberately low contrast and above the route.
+    for (base, height, width) in [(365.0, 96.0, 24.0), (420.0, 130.0, 15.0), (590.0, 76.0, 32.0)] {
+        let px = base - far;
+        rect(px, 320.0 - height, width, height, 0x274b814d);
+        rect(px + width * 0.72, 320.0 - height, 2.0, height, 0x9cc9e036);
+        for i in 0..4 {
+            rect(px + 3.0, 327.0 - height + i as f32 * 12.0, width - 6.0, 1.0, 0x9cc9e02a);
+        }
+    }
     // A single vast diagonal spanning form, not a repeated column wall.
     quad(
         tri,
@@ -172,10 +181,11 @@ fn cobalt(_rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
             0xc5edff03,
         );
     }
+    drifting_haze(grad, time, far, 0x8ec8ee00, 0x8ec8ee19);
     grad(0.0, 265.0, 960.0, 175.0, 0x8ec8ee00, 0x80bde66e);
     grad(0.0, 420.0, 960.0, 120.0, 0x080e2300, 0x080e23ff);
 }
-fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
+fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32, time: f32) {
     let far = (x - 480.0) * 0.012;
     let mid = (x - 480.0) * 0.03;
     grad(0.0, 0.0, 960.0, 540.0, 0x200d3eff, 0xe6a4d8ff);
@@ -214,6 +224,12 @@ fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
         540.0,
         0x85519aff,
     );
+    // Faint ribs of a deeper structure behind the nearer terraces.
+    for (px, height) in [(310.0, 101.0), (348.0, 124.0), (390.0, 88.0), (607.0, 116.0), (647.0, 149.0)] {
+        let px = px - far;
+        quad(tri, (px, 360.0), (px + 8.0, 360.0), (px + 23.0, 360.0 - height), (px + 17.0, 360.0 - height), 0x58377665);
+        rect(px + 17.0, 360.0 - height, 10.0, 2.0, 0xc38bc64d);
+    }
     // Layered terrace silhouettes create a different horizontal rhythm.
     for (a, b, top, depth) in [
         (-100.0, 244.0, 197.0, 26.0),
@@ -240,15 +256,22 @@ fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
             0x39204fff,
         );
         rect(l, top, r - l, 1.0, 0xd59ae6a0);
+        // Recessed panels break the uniform facade without mimicking platforms.
+        for i in 0..5 {
+            let px = l + 18.0 + (r - l - 45.0) * i as f32 / 5.0;
+            rect(px, top + depth + 18.0, 11.0, 64.0, 0x25163846);
+            rect(px + 10.0, top + depth + 19.0, 1.0, 60.0, 0xb780cc35);
+        }
         for i in 0..12 {
             let p = l + (r - l) * i as f32 / 12.0;
             rect(p, top + depth + 10.0, 1.0, 52.0, 0xbe83d52a);
         }
     }
+    drifting_haze(grad, time, far, 0xf0b2db00, 0xf0b2db16);
     grad(0.0, 276.0, 960.0, 154.0, 0xf0b2db00, 0xe9a5d970);
     grad(0.0, 420.0, 960.0, 120.0, 0x170d2600, 0x170d26ff);
 }
-fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn) {
+fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn, time: f32) {
     grad(0.0, 0.0, 960.0, 540.0, 0x332239ff, 0xd5a46fff);
     ridge(
         tri,
@@ -283,6 +306,13 @@ fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn) {
         0x89645fff,
     );
     grad(0.0, 210.0, 960.0, 225.0, 0xe7bc8a00, 0xe7bc8a65);
+    // Distant foliage and rooftops sit behind the inhabited foreground.
+    for (x, h) in [(9.0, 75.0), (184.0, 93.0), (314.0, 68.0), (578.0, 90.0), (723.0, 74.0), (931.0, 111.0)] {
+        rect(x - 2.0, 440.0 - h, 4.0, h, 0x50423fff);
+        for (dx, dy, w) in [(-14.0, 0.0, 28.0), (-21.0, 16.0, 42.0), (-16.0, 31.0, 32.0)] {
+            tri((x + dx, 440.0 - h + dy + 22.0), (x + dx + w * 0.48, 440.0 - h + dy - 12.0), (x + dx + w, 440.0 - h + dy + 22.0), 0x65564cff);
+        }
+    }
     // Original shelter forms on an intentionally non-canonical composition study.
     for (x, w, h, roof, windows) in [
         (30.0, 152.0, 128.0, 0, 3),
@@ -333,10 +363,30 @@ fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn) {
             }
         }
         rect(x - 9.0, y - 1.0, w + 18.0, 2.0, 0xf3c08a80);
+        // Timber posts, foundation stone and roof-edge detail.
+        for px in [x + 5.0, x + w * 0.69] {
+            rect(px, y + 3.0, 3.0, h - 3.0, 0x382a35a0);
+            rect(px + 3.0, y + 3.0, 1.0, h - 3.0, 0xc08a6350);
+        }
+        for i in 0..(w / 13.0) as usize {
+            rect(x + i as f32 * 13.0, 432.0 + (i % 2) as f32 * 2.0, 11.0, 5.0, 0x8d6a5d65);
+        }
+        if roof == 0 {
+            // Thin drifting chimney wisps, deterministic and bounded.
+            for i in 0..5 {
+                let t = (time * 0.16 + i as f32 / 5.0).fract();
+                let px = x + w * 0.65 + 4.0 + t * 22.0 + (time + i as f32).sin() * 2.0;
+                let py = y - 50.0 - t * 42.0;
+                let alpha = ((1.0 - t) * 28.0) as u32;
+                grad(px - 4.0 - t * 5.0, py, 8.0 + t * 10.0, 7.0, 0xd7b8b000, 0xd7b8b000 | alpha);
+            }
+        }
         for j in 0..windows {
             let wx = x + 15.0 + j as f32 * 33.0;
             grad(wx - 10.0, y + 12.0, 38.0, 49.0, 0xffba6424, 0xffba6400);
+            rect(wx - 2.0, y + 22.0, 21.0, 24.0, 0x392932ff);
             rect(wx, y + 24.0, 17.0, 20.0, 0xffd798ff);
+            rect(wx - 3.0, y + 45.0, 23.0, 2.0, 0xc69065ff);
             rect(wx + 8.0, y + 24.0, 1.0, 20.0, 0x916044ff);
             rect(wx, y + 33.0, 17.0, 1.0, 0x916044ff);
         }
@@ -358,13 +408,31 @@ fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn) {
         grad(x - 24.0, y - 4.0, 50.0, 58.0, 0xffc77c20, 0xffc77c00);
         rect(x - 3.0, y - 4.0, 8.0, 9.0, 0xffdfabff);
     }
+    // Small background planters and stored wood; never block the player.
+    for x in [73.0, 278.0, 622.0, 804.0] {
+        rect(x, 429.0, 18.0, 11.0, 0x79523eff);
+        rect(x - 1.0, 427.0, 20.0, 3.0, 0xb38259ff);
+        for j in 0..3 {
+            let px = x + 4.0 + j as f32 * 5.0;
+            let sway = (time * 1.8 + px).sin() * 1.5;
+            tri((px - 3.0, 428.0), (px + sway, 418.0 - j as f32), (px + 4.0, 428.0), 0x8b9160ff);
+        }
+    }
     grad(0.0, 428.0, 960.0, 112.0, 0x271b2200, 0x271b22ff);
 }
-pub fn background(study: Study, rect: RectFn, tri: TriFn, grad: GradientFn, x: f32) {
+fn drifting_haze(grad: GradientFn, time: f32, shift: f32, clear: u32, tint: u32) {
+    for i in 0..3 {
+        let x = (time * (4.0 + i as f32) + i as f32 * 390.0).rem_euclid(1350.0) - 390.0 - shift;
+        let y = 240.0 + i as f32 * 36.0;
+        grad(x, y, 390.0, 18.0, clear, tint);
+        grad(x, y + 18.0, 390.0, 18.0, tint, clear);
+    }
+}
+pub fn background(study: Study, rect: RectFn, tri: TriFn, grad: GradientFn, x: f32, time: f32) {
     match study {
         Study::Original => crate::scene::background(rect, tri, x),
-        Study::Cobalt => cobalt(rect, tri, grad, x),
-        Study::Violet => violet(rect, tri, grad, x),
-        Study::Refuge => refuge(rect, tri, grad),
+        Study::Cobalt => cobalt(rect, tri, grad, x, time),
+        Study::Violet => violet(rect, tri, grad, x, time),
+        Study::Refuge => refuge(rect, tri, grad, time),
     }
 }
