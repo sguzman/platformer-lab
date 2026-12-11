@@ -384,7 +384,9 @@ fn main() {
             r.player.vx = vx;
             r.player.vy = vy;
             r.player.grounded = grounded;
-            if !grounded { r.player.y -= 50.0; }
+            if !grounded {
+                r.player.y -= 50.0;
+            }
             LANDING.with(|v| v.set(landing));
             draw_refuge_world(&r, time);
             assert!(display.capture(&format!("artifacts/character-{name}.bmp")));
@@ -565,7 +567,15 @@ fn main() {
                     room.player
                 };
                 audio.movement(p.grounded && p.vx.abs() > 20.0 && (communal || !room.complete));
-                LANDING.with(|v| v.set(if event == Event::Landed { 0.12 } else if event == Event::Reset { 0.0 } else { (v.get() - DT).max(0.0) }));
+                LANDING.with(|v| {
+                    v.set(if event == Event::Landed {
+                        0.12
+                    } else if event == Event::Reset {
+                        0.0
+                    } else {
+                        (v.get() - DT).max(0.0)
+                    })
+                });
                 sim_time += DT;
                 jump = false;
                 reset = false;

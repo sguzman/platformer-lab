@@ -14,10 +14,7 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --all
-          for file in src/scene.rs src/main.rs; do
-            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
-          done
+          cargo fmt --all --check
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:

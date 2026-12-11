@@ -125,22 +125,29 @@ pub fn pose(p: Player, landing: f32) -> Pose {
     }
 }
 
-pub fn player(
-    mut rect: impl FnMut(f32, f32, f32, f32, u32),
-    p: Player,
-    time: f32,
-    landing: f32,
-) {
+pub fn player(mut rect: impl FnMut(f32, f32, f32, f32, u32), p: Player, time: f32, landing: f32) {
     let x = p.x;
     let y = p.y;
     let facing = if p.vx < -1.0 { -1.0 } else { 1.0 };
     let phase = time * 20.0;
     let (bob, lean, stride, tuck, arm) = match pose(p, landing) {
         Pose::Idle => (0.4 * (time * 3.0).sin(), 0.0, 0.0, 0.0, 0.0),
-        Pose::Walk => (phase.cos().abs() * 1.4, facing * 1.5, phase.sin() * 3.5, 0.0, phase.sin() * 2.0),
+        Pose::Walk => (
+            phase.cos().abs() * 1.4,
+            facing * 1.5,
+            phase.sin() * 3.5,
+            0.0,
+            phase.sin() * 2.0,
+        ),
         Pose::Rise => (0.0, facing * 1.5, 2.0, 3.0, 4.0),
         Pose::Fall => (0.0, facing, -1.5, 1.0, 5.0),
-        Pose::Land => (-3.0 * (landing / 0.12).clamp(0.0, 1.0), facing, 2.0, 0.0, 1.0),
+        Pose::Land => (
+            -3.0 * (landing / 0.12).clamp(0.0, 1.0),
+            facing,
+            2.0,
+            0.0,
+            1.0,
+        ),
     };
     let top = y - 27.0 - bob;
     let cx = x + lean;
@@ -150,10 +157,34 @@ pub fn player(
     rect(cx + facing * 2.0 - 1.0, top + 3.0, 3.0, 2.0, 0x264754ff);
     rect(cx - 5.5, top + 8.0, 11.0, 12.0, 0x385a70ff);
     rect(cx - 4.0, top + 8.0, 8.0, 3.0, 0x8bd3d9ff);
-    rect(cx - facing * 6.0 - 1.5, top + 11.0, 3.0, 8.0 - arm.abs() * 0.3, 0x547e92ff);
-    rect(cx + facing * 5.0 - 1.0, top + 11.0 - arm, 3.0, 8.0, 0xa5c4cfff);
-    rect(x - 4.5 + stride, top + 19.0, 3.5, (y - tuck - top - 19.0).max(2.0), 0x6d93a7ff);
-    rect(x + 1.0 - stride, top + 19.0, 3.5, (y - tuck - top - 19.0).max(2.0), 0x9ebbc8ff);
+    rect(
+        cx - facing * 6.0 - 1.5,
+        top + 11.0,
+        3.0,
+        8.0 - arm.abs() * 0.3,
+        0x547e92ff,
+    );
+    rect(
+        cx + facing * 5.0 - 1.0,
+        top + 11.0 - arm,
+        3.0,
+        8.0,
+        0xa5c4cfff,
+    );
+    rect(
+        x - 4.5 + stride,
+        top + 19.0,
+        3.5,
+        (y - tuck - top - 19.0).max(2.0),
+        0x6d93a7ff,
+    );
+    rect(
+        x + 1.0 - stride,
+        top + 19.0,
+        3.5,
+        (y - tuck - top - 19.0).max(2.0),
+        0x9ebbc8ff,
+    );
     rect(x - 5.0 + stride, y - tuck - 2.0, 5.0, 2.0, 0x263b48ff);
     rect(x + 0.5 - stride, y - tuck - 2.0, 5.0, 2.0, 0x263b48ff);
 }
