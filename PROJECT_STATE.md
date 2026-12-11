@@ -45,3 +45,6 @@ CI 48702339628 passed native compile/lint, menu state tests, keyboard route, rea
 
 ## P04 final technical verification / owner acceptance gate
 CI 48703336290 passed both jobs: strict rustfmt, locked tests, strict Clippy, native compile, virtual SDL controller, audio mix and dummy device, missing audio driver fallback, keyboard/mouse/settings reload, deterministic room replay, normal/small viewport and menu captures. Technical scope complete. Owner review now required for native Linux/Nix launch, physical controller (if available), subjective atmosphere, soundtrack and movement feel. No more feature work before owner feedback. Story, setting, landscape type, protagonist and eventual name remain explicitly undecided. Follow docs/PLAYTEST.md for one consolidated review. Compute Economy stays parked. No release authorization.
+
+## P04 owner launch failure / correction
+Owner log: audio render successful, native build.rs failed to discover SDL2 headers through pkg-config. Replaced plain nix shell launcher with pinned mkShell environment using nativeBuildInputs/buildInputs and preflight. Build script now reports pkg-config stderr. Host execution and new CI remain pending; owner QA gate reopened, no gameplay or narrative changes.

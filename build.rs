@@ -12,7 +12,11 @@ fn main() {
         .args(["--cflags", "sdl2"])
         .output()
         .expect("pkg-config required for native feature");
-    assert!(flags.status.success(), "SDL2 development headers required");
+    assert!(
+        flags.status.success(),
+        "SDL2 development headers required: {}",
+        String::from_utf8_lossy(&flags.stderr)
+    );
     let flags = String::from_utf8(flags.stdout).expect("UTF-8 flags");
     let status = Command::new(env::var_os("CC").unwrap_or_else(|| "cc".into()))
         .args(["-std=c11", "-O2", "-Wall", "-Wextra", "-Werror"])
@@ -35,7 +39,11 @@ fn main() {
         .args(["--libs", "sdl2"])
         .output()
         .expect("SDL2 pkg-config");
-    assert!(libs.status.success(), "SDL2 library required");
+    assert!(
+        libs.status.success(),
+        "SDL2 library required: {}",
+        String::from_utf8_lossy(&libs.stderr)
+    );
     for flag in String::from_utf8(libs.stdout)
         .expect("UTF-8 flags")
         .split_whitespace()

@@ -10,3 +10,6 @@ SDL2 system library via pkg-config; a small C shim is compiled by build.rs only 
 P01 CI 48682399880 passed hosted native and headless paths. Formatting diff is emitted as advisory in the next run to enable correction without local rustfmt. Local Nix/Forge and controller remain unverified.
 
 P02 run 48696845543 passed; exact CI rustfmt output restored and strict formatting gate re-enabled. New gate execution pending.
+
+## Owner launch correction
+The first actual host launch generated both WAVs successfully but failed at `pkg-config --cflags sdl2`. The previous `nix shell` provided executable packages without the mkShell build-input setup hooks. Replaced it with pinned `nix develop --impure --file shell.nix`, SDL2 as build input and pkg-config as native build input. Added preflight and build-script stderr diagnostics. No system changes. Host retry pending.
