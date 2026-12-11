@@ -9,7 +9,7 @@ use platformer_lab::{
     DT,
     opening::{Beat, Opening},
     refuge::{Refuge, Site},
-    room::{BRIDGE, EXIT, Event, Input, Room, SOLIDS, TOOL_X, ToolStudy, test_route, tool_route},
+    room::{BRIDGE, EXIT, Event, Input, Room, SOLIDS, TOOL_X, ToolStudy, VISTA_SOLIDS, test_route, tool_route},
 };
 use std::{
     ffi::{CString, c_char},
@@ -182,6 +182,30 @@ fn draw_refuge(r: &Refuge, time: f32) {
         }
     }
 }
+fn draw_vista(room: &Room, time: f32) {
+    unsafe { pl_clear(0x000000ff) }
+    scenic::background(
+        scenic::Study::Cobalt,
+        rect,
+        |a, b, c, color| unsafe { pl_triangle(a.0, a.1, b.0, b.1, c.0, c.1, color) },
+        |x, y, w, h, top, bottom| unsafe { pl_gradient(x, y, w, h, top, bottom) },
+        room.player.x,
+        time,
+    );
+    let [ground, edge, face] = scenic::Study::Cobalt.palette();
+    for r in VISTA_SOLIDS {
+        rect(r.x, r.y, r.w, r.h, ground);
+        rect(r.x, r.y, r.w, 2.0, edge);
+        rect(r.x, r.y + 2.0, r.w, 7.0, face);
+    }
+    rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x172938ff);
+    rect(EXIT.x + 3.0, EXIT.y + 3.0, EXIT.w - 6.0, 2.0, 0x78d6e5ff);
+    rect(901.0, 418.0, 16.0, 12.0, 0x83daeaff);
+    rect(905.0, 421.0, 8.0, 6.0, 0x25475bff);
+    scene::player(rect, room.player, time, LANDING.with(|v| v.get()));
+    rect(12.0, 10.0, 730.0, 30.0, 0x161719d0);
+    menu::text(22.0, 20.0, 1.5, "HIGH TERRACES - JUMP THE STEPS - PART AT FAR DOOR", 0xf4d7b5ff);
+}
 fn draw_opening(o: &Opening, time: f32) {
     if o.beat == Beat::Travel {
         draw_tool(&o.tool, time);
@@ -190,12 +214,15 @@ fn draw_opening(o: &Opening, time: f32) {
             22.0,
             62.0,
             1.4,
-            "A/D MOVE - SPACE JUMP - PUMP PART AT FAR DOOR",
+            if o.extended { "A/D MOVE - SPACE JUMP - NEXT AREA AT FAR DOOR" } else { "A/D MOVE - SPACE JUMP - PUMP PART AT FAR DOOR" },
             0xf4d7b5ff,
         );
-        // A distinct cyan component sits at the recovery doorway.
-        rect(901.0, 418.0, 16.0, 12.0, 0x83daeaff);
-        rect(905.0, 421.0, 8.0, 6.0, 0x25475bff);
+        if !o.extended {
+            rect(901.0, 418.0, 16.0, 12.0, 0x83daeaff);
+            rect(905.0, 421.0, 8.0, 6.0, 0x25475bff);
+        }
+    } else if o.beat == Beat::Vista {
+        draw_vista(&o.vista, time);
     } else {
         draw_refuge_world(&o.refuge, time);
         // Replaceable pump fixture: dry basin versus actual visible flow.
@@ -227,7 +254,7 @@ fn draw_opening(o: &Opening, time: f32) {
                 "WORKER",
                 "THAT SAVES US HOURS EACH DAY.",
             ),
-            Beat::Travel => unreachable!(),
+            Beat::Travel | Beat::Vista => unreachable!(),
         };
         // Compact objective above; dialogue below the walkable ground, not over architecture.
         rect(12.0, 10.0, 560.0, 30.0, 0x161719d0);
@@ -297,7 +324,8 @@ fn main() {
     };
     let communal = args.iter().any(|s| s == "--communal" || s == "--qa-refuge");
     let technology = args.iter().any(|s| s == "--technology" || s == "--qa-tool");
-    let opening_mode = args.iter().any(|s| s == "--opening" || s == "--qa-opening");
+    let extended = args.iter().any(|s| s == "--extended-opening" || s == "--qa-extended-opening");
+    let opening_mode = extended || args.iter().any(|s| s == "--opening" || s == "--qa-opening");
     let qa = args.iter().any(|s| s == "--qa-route");
     let Some(display) = Display::open() else {
         std::process::exit(1);
@@ -305,7 +333,36 @@ fn main() {
     let mut room = Room::default();
     let mut refuge = Refuge::default();
     let mut tool = ToolStudy::default();
-    let mut opening = Opening::default();
+    let mut opening = if extended { Opening::extended() } else { Opening::default() };
+    if args.iter().any(|s| s == "--qa-extended-opening") {
+        let mut crest = false;
+        let mut jumps = 0;
+        for tick in 0..3600 {
+            let previous = opening.beat;
+            let input = opening.replay_input();
+            let event = opening.step(input);
+            assert_ne!(event, Event::Reset);
+            if previous == Beat::Vista && event == Event::Jumped { jumps += 1; }
+            if opening.beat == Beat::Vista && previous != Beat::Vista {
+                draw_opening(&opening, tick as f32 * DT);
+                assert!(display.capture("artifacts/vista-entry.bmp"));
+            }
+            if opening.beat == Beat::Vista && opening.player().grounded && opening.player().y == 350.0 && !crest {
+                draw_opening(&opening, tick as f32 * DT);
+                assert!(display.capture("artifacts/vista-crest.bmp"));
+                crest = true;
+            }
+            if opening.beat == Beat::Repaired {
+                assert!(crest && opening.tool.acquired && opening.tool.deployed);
+                assert_eq!(jumps, 3);
+                draw_opening(&opening, tick as f32 * DT);
+                assert!(display.capture("artifacts/vista-repaired.bmp"));
+                println!("native-extended-opening-complete vista_jumps={jumps} ticks={tick}");
+                return;
+            }
+        }
+        panic!("extended opening replay incomplete");
+    }
     if args.iter().any(|s| s == "--qa-opening") {
         draw_opening(&opening, 0.0);
         assert!(display.capture("artifacts/opening-Home.bmp"));
@@ -496,7 +553,7 @@ fn main() {
                 room = Room::default();
                 refuge = Refuge::default();
                 tool = ToolStudy::default();
-                opening = Opening::default();
+                opening = if extended { Opening::extended() } else { Opening::default() };
                 sim_time = 0.0;
                 LANDING.with(|v| v.set(0.0));
             }
@@ -512,6 +569,8 @@ fn main() {
         } else if opening_mode {
             if opening.beat == Beat::Travel {
                 audio::Music::Brooding
+            } else if opening.beat == Beat::Vista {
+                audio::Music::Ambient
             } else {
                 audio::Music::Refuge
             }

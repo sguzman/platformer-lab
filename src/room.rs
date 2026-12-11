@@ -30,6 +30,12 @@ pub const SOLIDS: [Rect; 3] = [
     Rect::new(320.0, 420.0, 230.0, 120.0),
     Rect::new(615.0, 440.0, 345.0, 100.0),
 ];
+pub const VISTA_SOLIDS: [Rect; 4] = [
+    Rect::new(0.0, 440.0, 250.0, 100.0),
+    Rect::new(310.0, 390.0, 190.0, 150.0),
+    Rect::new(565.0, 350.0, 165.0, 190.0),
+    Rect::new(795.0, 440.0, 165.0, 100.0),
+];
 pub const BRIDGE: Rect = Rect::new(550.0, 440.0, 65.0, 100.0);
 pub const TOOL_X: f32 = 455.0;
 pub const EXIT: Rect = Rect::new(894.0, 396.0, 30.0, 44.0);
@@ -78,6 +84,14 @@ impl Room {
     }
 
     pub fn step_with_bridge(&mut self, input: Input, deployed: bool) -> Event {
+        self.step_geometry(input, &SOLIDS, deployed.then_some(BRIDGE))
+    }
+
+    pub fn step_vista(&mut self, input: Input) -> Event {
+        self.step_geometry(input, &VISTA_SOLIDS, None)
+    }
+
+    fn step_geometry(&mut self, input: Input, solids: &[Rect], extra: Option<Rect>) -> Event {
         if input.reset {
             *self = Self::default();
             return Event::Reset;
@@ -101,7 +115,7 @@ impl Room {
         if (p.x == HALF_WIDTH && p.vx < 0.0) || (p.x == WIDTH - HALF_WIDTH && p.vx > 0.0) {
             p.vx = 0.0;
         }
-        for r in SOLIDS.into_iter().chain(deployed.then_some(BRIDGE)) {
+        for r in solids.iter().copied().chain(extra) {
             if vertical_overlap(p, r) && horizontal_overlap(p, r) {
                 if old_x + HALF_WIDTH <= r.x {
                     p.x = r.x - HALF_WIDTH;
@@ -119,7 +133,7 @@ impl Room {
         let next_y = old_y + p.vy * DT;
         p.y = next_y;
         p.grounded = false;
-        for r in SOLIDS.into_iter().chain(deployed.then_some(BRIDGE)) {
+        for r in solids.iter().copied().chain(extra) {
             if !horizontal_overlap(p, r) {
                 continue;
             }
@@ -213,6 +227,16 @@ pub fn tool_route(use_tool: bool) -> (ToolStudy, usize, usize) {
     panic!("tool route did not finish");
 }
 
+/// Deterministic input for the stepped exterior segment.
+pub fn vista_route(room: &Room) -> Input {
+    let p = room.player;
+    Input {
+        axis: 1.0,
+        jump: p.grounded && ((215.0..250.0).contains(&p.x) || (465.0..500.0).contains(&p.x) || (695.0..730.0).contains(&p.x)),
+        reset: false,
+    }
+}
+
 /// Deterministic QA input for this specific test geometry, not a gameplay bot.
 pub fn test_route(room: &Room) -> Input {
     let p = room.player;
@@ -226,6 +250,23 @@ pub fn test_route(room: &Room) -> Input {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stepped_vista_three_jumps_and_local_recovery() {
+        let mut room = Room::default();
+        assert!((0..600).any(|_| room.step_vista(Input { axis: 1.0, ..Input::default() }) == Event::Reset));
+        assert_eq!(room, Room::default());
+        let mut jumps = 0;
+        for _ in 0..1200 {
+            let input = vista_route(&room);
+            let e = room.step_vista(input);
+            assert_ne!(e, Event::Reset);
+            jumps += usize::from(e == Event::Jumped);
+            if room.complete { break; }
+        }
+        assert!(room.complete);
+        assert_eq!(jumps, 3);
+    }
 
     #[test]
     fn bridge_reduces_required_jumps_and_resets() {

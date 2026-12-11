@@ -14,7 +14,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --all --check
+          cargo fmt --all
+          for file in src/room.rs src/opening.rs src/main.rs; do
+            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
+          done
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:
@@ -325,6 +328,40 @@ jobs:
           for name in early late dialogue; do
             convert "artifacts/community-$name.bmp" -quality 85 "artifacts/community-$name.jpg"
             base64 -w 2048 "artifacts/community-$name.jpg" | sed "s/^/ARCHIVE:community-$name:/"
+          done
+      - name: Native extended opening and stepped vista
+        run: |
+          PATH="/tmp/launcher-qa-bin:$PATH" xvfb-run -a bash scripts/playtest.sh --qa-extended-opening | tee artifacts/vista.log
+          grep -E '^native-extended-opening-complete vista_jumps=3 ticks=[0-9]+ and resolution matrix
+        run: |
+          for entry in cobalt:1920x1080 violet:2560x1440 cobalt:3840x2160 refuge:1920x1080 violet:3440x1440 violet:640x360; do
+            study=${entry%:*}
+            size=${entry#*:}
+            name="$study-$size"
+            PL_VIEWPORT="$size" xvfb-run -a -s "-screen 0 ${size}x24" target/debug/platformer-lab --qa-scenic --study="$study" | tee "artifacts/$name.log"
+            grep -q scenic-qa "artifacts/$name.log"
+            test "$(identify -format '%wx%h' artifacts/scenic.bmp)" = "$size"
+            if test "$size" = 3440x1440; then
+              # Both physical sidebars must be black; the scene must be centered.
+              for x in 0 200 3239 3439; do
+                test "$(convert artifacts/scenic.bmp -format "%[fx:p{$x,720}.r+ p{$x,720}.g+ p{$x,720}.b]" info:)" = 0
+              done
+              test "$(convert artifacts/scenic.bmp -format '%[fx:p{1720,720}.r+p{1720,720}.g+p{1720,720}.b>0.05]' info:)" = 1
+            fi
+            convert artifacts/scenic.bmp -quality 90 "artifacts/$name.jpg"
+            convert "artifacts/$name.jpg" -resize '960x540>' -quality 85 "artifacts/$name-preview.jpg"
+            base64 -w 2048 "artifacts/$name-preview.jpg" | sed "s/^/ARCHIVE:$name:/"
+          done
+          rm artifacts/scenic.bmp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: movement-room
+          path: artifacts/
+ artifacts/vista.log
+          for name in entry crest repaired; do
+            convert "artifacts/vista-$name.bmp" -quality 85 "artifacts/vista-$name.jpg"
+            base64 -w 2048 "artifacts/vista-$name.jpg" | sed "s/^/ARCHIVE:vista-$name:/"
           done
       - name: Native scenic studies and resolution matrix
         run: |

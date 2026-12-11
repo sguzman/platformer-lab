@@ -2,7 +2,7 @@
 use crate::{
     Player,
     refuge::{FLOOR, Refuge, Site},
-    room::{Event, Input, TOOL_X, ToolStudy, test_route},
+    room::{Event, Input, Room, TOOL_X, ToolStudy, test_route, vista_route},
 };
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Beat {
@@ -12,6 +12,7 @@ pub enum Beat {
     Request,
     Ready,
     Travel,
+    Vista,
     Return,
     Repaired,
 }
@@ -20,11 +21,18 @@ pub struct Opening {
     pub beat: Beat,
     pub refuge: Refuge,
     pub tool: ToolStudy,
+    pub vista: Room,
+    pub extended: bool,
 }
 impl Opening {
+    pub fn extended() -> Self {
+        Self { extended: true, ..Self::default() }
+    }
     pub fn player(&self) -> Player {
         if self.beat == Beat::Travel {
             self.tool.room.player
+        } else if self.beat == Beat::Vista {
+            self.vista.player
         } else {
             self.refuge.player
         }
@@ -56,17 +64,30 @@ impl Opening {
                 self.tool.interact();
                 Beat::Travel
             }
+            Beat::Vista => Beat::Vista,
             Beat::Return => Beat::Repaired,
             Beat::Repaired => Beat::Repaired,
         };
     }
     pub fn step(&mut self, input: Input) -> Event {
         if input.reset {
-            *self = Self::default();
+            *self = if self.extended { Self::extended() } else { Self::default() };
             return Event::Reset;
         }
         if self.beat == Beat::Travel {
             let event = self.tool.step(input);
+            if event == Event::ReachedExit {
+                if self.extended {
+                    self.beat = Beat::Vista;
+                } else {
+                    self.beat = Beat::Return;
+                    self.refuge.player = Player::on_floor(810.0, FLOOR);
+                }
+                return Event::None;
+            }
+            event
+        } else if self.beat == Beat::Vista {
+            let event = self.vista.step_vista(input);
             if event == Event::ReachedExit {
                 self.beat = Beat::Return;
                 self.refuge.player = Player::on_floor(810.0, FLOOR);
@@ -87,6 +108,7 @@ impl Opening {
             Beat::Home | Beat::Friction | Beat::Request | Beat::Ready => 1.0,
             Beat::Return => -1.0,
             Beat::Repaired => 0.0,
+            Beat::Vista => return vista_route(&self.vista),
             Beat::Travel => {
                 let mut input = test_route(&self.tool.room);
                 if self.tool.deployed && self.player().x > 470.0 {
@@ -104,6 +126,32 @@ impl Opening {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn extended_opening_preserves_tool_after_vista_fall_and_repairs() {
+        let mut a = Opening::extended();
+        for _ in 0..2400 {
+            let input = a.replay_input();
+            assert_ne!(a.step(input), Event::Reset);
+            if a.beat == Beat::Vista { break; }
+        }
+        assert_eq!(a.beat, Beat::Vista);
+        assert!(a.tool.acquired && a.tool.deployed);
+        let tool = a.tool;
+        assert!((0..600).any(|_| a.step(Input { axis: 1.0, ..Input::default() }) == Event::Reset));
+        assert_eq!(a.beat, Beat::Vista);
+        assert_eq!(a.vista, Room::default());
+        assert_eq!(a.tool, tool);
+        for _ in 0..2400 {
+            let input = a.replay_input();
+            assert_ne!(a.step(input), Event::Reset);
+            if a.beat == Beat::Repaired { break; }
+        }
+        assert_eq!(a.beat, Beat::Repaired);
+        assert_eq!(a.tool, tool);
+        a.step(Input { reset: true, ..Input::default() });
+        assert_eq!(a, Opening::extended());
+    }
+
     #[test]
     fn full_opening_replays_and_repairs() {
         let mut a = Opening::default();
