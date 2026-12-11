@@ -14,6 +14,7 @@ jobs:
         run: |
           rustc --version
           cargo --version
+          cargo fmt -- --check > /tmp/format.diff || { cat /tmp/format.diff; echo 'Formatting differences recorded; gate temporarily advisory'; }
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:

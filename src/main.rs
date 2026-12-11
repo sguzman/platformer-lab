@@ -1,5 +1,7 @@
 //! Native test room. The C bridge only handles SDL window, input and primitives.
-use platformer_lab::{DT, room::{BODY_HEIGHT, EXIT, Event, HALF_WIDTH, Input, Room, SOLIDS, test_route}};
+mod scene;
+
+use platformer_lab::{DT, room::{EXIT, Event, Input, Room, SOLIDS, test_route}};
 use std::{ffi::{CString, c_char}, time::{Duration, Instant}};
 
 unsafe extern "C" {
@@ -39,21 +41,18 @@ impl Drop for Display {
 fn rect(x: f32, y: f32, w: f32, h: f32, color: u32) {
     unsafe { pl_rect(x, y, w, h, color) }
 }
-fn draw(room: &Room) {
+fn draw(room: &Room, time: f32) {
     unsafe { pl_clear(0x13212eff) }
-    // Neutral background masses only: not canonical scenery or P02 art.
-    rect(70.0, 0.0, 190.0, 405.0, 0x22394bff);
-    rect(350.0, 0.0, 110.0, 395.0, 0x37546bff);
-    rect(680.0, 0.0, 210.0, 410.0, 0x22394bff);
+    scene::background(rect, room.player.x);
     for r in SOLIDS {
         rect(r.x, r.y, r.w, r.h, 0x080f18ff);
         rect(r.x, r.y, r.w, 2.0, 0x68859aff);
+        rect(r.x, r.y + 2.0, r.w, 7.0, 0x22394bff);
     }
     rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x37546bff);
     rect(EXIT.x + 2.0, EXIT.y + 2.0, EXIT.w - 4.0, 2.0, 0x78d6e5ff);
     let p = room.player;
-    rect(p.x - HALF_WIDTH, p.y - BODY_HEIGHT, HALF_WIDTH * 2.0, BODY_HEIGHT, 0xa6bbc9ff);
-    rect(p.x - 4.0, p.y - BODY_HEIGHT + 4.0, 8.0, 3.0, 0x78d6e5ff);
+    scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
     if room.complete {
         rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x78d6e580);
     }
@@ -71,13 +70,13 @@ fn main() {
     };
     let mut room = Room::default();
     if qa {
-        draw(&room);
+        draw(&room, 0.0);
         assert!(display.capture("artifacts/room-start.bmp"));
         for _ in 0..1200 {
             let input = test_route(&room);
             report(room.step(input));
             if room.complete {
-                draw(&room);
+                draw(&room, 0.0);
                 assert!(display.capture("artifacts/room-exit.bmp"));
                 unsafe { pl_present() }
                 println!("native-route-complete");
@@ -87,7 +86,8 @@ fn main() {
         panic!("test route did not reach exit");
     }
     display.title("Platformer Lab | A/D or arrows: move | Space: jump | R: reset | Esc: close");
-    let mut last = Instant::now();
+    let start = Instant::now();
+    let mut last = start;
     let mut accumulator = 0.0_f32;
     let mut jump = false;
     let mut reset = false;
@@ -114,7 +114,7 @@ fn main() {
             reset = false;
             accumulator -= DT;
         }
-        draw(&room);
+        draw(&room, start.elapsed().as_secs_f32());
         unsafe { pl_present() }
         // Software renderer fallback should not spin at maximum CPU.
         if let Some(remaining) = Duration::from_millis(8).checked_sub(frame_start.elapsed()) {

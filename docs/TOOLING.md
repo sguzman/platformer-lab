@@ -6,3 +6,5 @@ The reference headless test command is `cargo test --locked`. Initial CI runs de
 
 ## P01 native adapter
 SDL2 system library via pkg-config; a small C shim is compiled by build.rs only for the optional native feature. Rust core has no registry dependencies. Hosted CI uses libsdl2-dev and Xvfb. Pinned Nix launch: `bash scripts/playtest.sh` (not yet host-tested). No driver changes; accelerated SDL renderer with software fallback. Native compile, deterministic route and keyboard smoke pending. SDL2 is a provisional backend; no audio/controller integration yet. Cargo fmt gate temporarily omitted for newly authored modules because local rustfmt is unavailable; next iteration restore gate and format using actual toolchain output. Forge evaluation remains pending.
+
+P01 CI 48682399880 passed hosted native and headless paths. Formatting diff is emitted as advisory in the next run to enable correction without local rustfmt. Local Nix/Forge and controller remain unverified.

@@ -5,8 +5,8 @@ Development is deliberately bounded. Each gate is a deliverable, not a reason to
 | ID | Campaign | Acceptance gate | Status |
 |---|---|---|---|
 | P00 | Bootstrap and identity | Exact PCL, charter, identity docs, original visual study, minimal Rust crate and CI | Verified (CI 48677473303) |
-| P01 | Movement room | Lightweight native renderer chosen with evidence; fixed-step movement, jump, landing, simple solid platforms, reset/exit; deterministic regression tests; one native room | Implemented; CI pending |
-| P02 | Visual room | Original composition, layered depth, restrained light, readable player/collision edges, actual captures and camera behavior | Pending |
+| P01 | Movement room | Lightweight native renderer chosen with evidence; fixed-step movement, jump, landing, simple solid platforms, reset/exit; deterministic regression tests; one native room | Verified (48682399880) |
+| P02 | Visual room | Original composition, layered depth, restrained light, readable player/collision edges, actual captures and camera behavior | In progress |
 | P03 | Audio room | Small licensed/original music and effects shortlist, playable candidates, independent audio levels, transitions and listening evidence | Pending |
 | P04 | Polished first slice | Real title/pause/settings, clear controls, keyboard/controller target, native Linux QA, one consolidated owner playtest | Pending |
 

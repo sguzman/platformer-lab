@@ -9,3 +9,5 @@ All first-party source, documentation and original studies explicitly identified
 No reference screenshot, third-party character, environment, music, sound effects or fonts have been imported. The reference moodboard panel is unidentified, therefore not a redistributable asset. Future imports need author, exact URL/revision, license text, attribution, file hash, changes and intended use recorded before inclusion in release assets. Keep rejected/candidate assets outside production.
 
 License text copied without alteration from sguzman/compute-economy LICENSE blob fffd7318fe7c08b79db141b14917153a13eef634. No other files or code copied from that game.
+
+| src/scene.rs | Original procedural geometric composition and neutral silhouette | PCL | Non-canonical runtime study; no imported art |
