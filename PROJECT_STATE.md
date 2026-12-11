@@ -93,3 +93,6 @@ Added optional --communal native mode, continuous safe floor, two optional conte
 
 ## P09 initial CI passed / input verification
 CI 48813518279 headless and native passed, including safe refuge roundtrip and real native captures (artifact 16536294021). Added actual keyboard/mouse smoke with interaction state logging, virtual SDL controller X mapping check and capture log export for inspection. New CI pending, subjective quality unverified. Next inspect and restore strict formatting, correct any input smoke failures. No owner action.
+
+## P09 technical communal gate complete
+CI 48814364109 passed both jobs including real keyboard/mouse interaction, virtual SDL X mapping, safe floor and native roundtrip, all existing regressions. Inspected three actual captures: warm lit village contrasts clearly with cobalt threshold; interaction text readable but large panels obscure some architecture. Original geometric art and minimal dialogue remain provisional; subjective review batched P11. Archived actual captures, restored exact rustfmt from runner. Next P10 one meaningful reversible tool with measured traversal benefit; no combat or inventory. No owner action.
