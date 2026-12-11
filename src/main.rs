@@ -108,7 +108,19 @@ fn draw_tool(s: &ToolStudy, time: f32) {
     // Console state is visually distinct even without sound.
     rect(497.0, 402.0, 18.0, 18.0, 0x30283eff);
     rect(495.0, 396.0, 22.0, 8.0, 0x92795aff);
-    rect(499.0, 398.0, 14.0, 4.0, if s.deployed { 0x8fdbbcff } else if s.acquired { 0xe3c47aff } else { 0x63556aff });
+    rect(
+        499.0,
+        398.0,
+        14.0,
+        4.0,
+        if s.deployed {
+            0x8fdbbcff
+        } else if s.acquired {
+            0xe3c47aff
+        } else {
+            0x63556aff
+        },
+    );
     if s.deployed {
         rect(BRIDGE.x, BRIDGE.y, BRIDGE.w, 8.0, 0x514258ff);
         rect(BRIDGE.x, BRIDGE.y, BRIDGE.w, 3.0, 0xe3c47aff);
@@ -119,7 +131,13 @@ fn draw_tool(s: &ToolStudy, time: f32) {
             rect(x + 3.0, BRIDGE.y + 16.0, 9.0, 2.0, 0x8c7392ff);
         }
         // Dark supporting mass matches the collision extent.
-        rect(BRIDGE.x, BRIDGE.y + 36.0, BRIDGE.w, BRIDGE.h - 36.0, 0x342a49ff);
+        rect(
+            BRIDGE.x,
+            BRIDGE.y + 36.0,
+            BRIDGE.w,
+            BRIDGE.h - 36.0,
+            0x342a49ff,
+        );
         rect(BRIDGE.x, BRIDGE.y + 36.0, BRIDGE.w, 2.0, 0x65536eff);
     }
     let p = s.room.player;
