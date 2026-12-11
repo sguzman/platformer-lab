@@ -191,7 +191,12 @@ pub fn tool_route(use_tool: bool) -> (ToolStudy, usize, usize) {
         if use_tool && !study.acquired && p.grounded && (p.x - TOOL_X).abs() <= 45.0 {
             study.interact();
         }
-        if use_tool && study.acquired && !study.deployed && p.grounded && (470.0..=535.0).contains(&p.x) {
+        if use_tool
+            && study.acquired
+            && !study.deployed
+            && p.grounded
+            && (470.0..=535.0).contains(&p.x)
+        {
             study.interact();
         }
         let mut input = test_route(&study.room);
@@ -229,7 +234,10 @@ mod tests {
         assert!(baseline.room.complete && assisted.room.complete);
         assert_eq!((before, after), (2, 1));
         assert!(assisted.acquired && assisted.deployed);
-        assisted.step(Input { reset: true, ..Input::default() });
+        assisted.step(Input {
+            reset: true,
+            ..Input::default()
+        });
         assert_eq!(assisted, ToolStudy::default());
     }
 

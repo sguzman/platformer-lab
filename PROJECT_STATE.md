@@ -99,3 +99,6 @@ CI 48814364109 passed both jobs including real keyboard/mouse interaction, virtu
 
 ## P10 — reversible bridge tool study
 P09 final strict CI 48815294542 passed. Added optional --technology mode: recover provisional bridge tool on middle platform, deploy/retract at safe console, fill second gap, no inventory or combat. Baseline physics and geometry preserved by default; same route compares jumps and ticks, reset clears study, retraction restricted to safe console. Native before/after capture fixture and headless tests added. CI pending; exact rustfmt restoration after run. Tool choice is replaceable, not canon. Next verify and inspect, refine real interaction if needed. No owner action.
+
+## P10 technical tool gate complete
+CI 48818439907 passed headless and native. Comparative deterministic routes both 452 ticks; baseline 2 jumps, assisted 1, a 50% reduction in jump count, not elapsed time. Safe console retraction, reset and baseline regressions passed. Inspected actual captures: gold edge clearly bridges second gap, device and console are placeholder rectangles. Archived captures and exact rustfmt from runner; next strict CI pending. Tool-specific live input and physical controller remain unverified (existing E/X mapping verified P09). Next P11 integrate S01–S06 with provisional story fixtures and batched owner review; stop at gate. No owner action yet.

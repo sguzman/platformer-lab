@@ -231,7 +231,9 @@ fn main() {
         shown.room.complete = false;
         draw_tool(&shown, 0.0);
         assert!(display.capture("artifacts/tool-after.bmp"));
-        println!("tool-qa: before_ticks={before_ticks} before_jumps={before_jumps} after_ticks={after_ticks} after_jumps={after_jumps}");
+        println!(
+            "tool-qa: before_ticks={before_ticks} before_jumps={before_jumps} after_ticks={after_ticks} after_jumps={after_jumps}"
+        );
         return;
     }
     if args.iter().any(|s| s == "--qa-refuge") {
@@ -401,7 +403,13 @@ fn main() {
                 };
                 report(event);
                 audio.event(event);
-                let p = if communal { refuge.player } else if technology { tool.room.player } else { room.player };
+                let p = if communal {
+                    refuge.player
+                } else if technology {
+                    tool.room.player
+                } else {
+                    room.player
+                };
                 audio.movement(p.grounded && p.vx.abs() > 20.0 && (communal || !room.complete));
                 sim_time += DT;
                 jump = false;
