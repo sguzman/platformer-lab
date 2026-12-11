@@ -7,6 +7,7 @@ mod settings;
 
 use platformer_lab::{
     DT,
+    opening::{Beat, Opening},
     refuge::{Refuge, Site},
     room::{BRIDGE, EXIT, Event, Input, Room, SOLIDS, TOOL_X, ToolStudy, test_route, tool_route},
 };
@@ -108,7 +109,7 @@ fn draw_tool(s: &ToolStudy, time: f32) {
     };
     menu::text(22.0, 20.0, 1.7, line, 0xf4d7b5ff);
 }
-fn draw_refuge(r: &Refuge, time: f32) {
+fn draw_refuge_world(r: &Refuge, time: f32) {
     let study = if r.outside {
         scenic::Study::Cobalt
     } else {
@@ -137,6 +138,9 @@ fn draw_refuge(r: &Refuge, time: f32) {
     rect(gate - 13.0, 397.0, 26.0, 43.0, 0xd9a56b90);
     let p = r.player;
     scene::player(rect, p.x, p.y, p.vx, p.grounded, time);
+}
+fn draw_refuge(r: &Refuge, time: f32) {
+    draw_refuge_world(r, time);
     rect(12.0, 10.0, 520.0, 42.0, 0x161719d0);
     menu::text(
         22.0,
@@ -172,6 +176,47 @@ fn draw_refuge(r: &Refuge, time: f32) {
                 0xf4d7b5ff,
             );
         }
+    }
+}
+fn draw_opening(o: &Opening, time: f32) {
+    if o.beat == Beat::Travel {
+        draw_tool(&o.tool, time);
+        rect(12.0, 55.0, 400.0, 24.0, 0x161719e0);
+        menu::text(22.0, 62.0, 1.4, "FIND PUMP PART AT FAR DOOR", 0xf4d7b5ff);
+    } else {
+        draw_refuge_world(&o.refuge, time);
+        // Replaceable pump fixture: dry basin versus actual visible flow.
+        rect(520.0, 415.0, 36.0, 25.0, 0x453c41ff);
+        rect(526.0, 397.0, 8.0, 18.0, 0x9b8c7cff);
+        rect(534.0, 397.0, 14.0, 6.0, 0x9b8c7cff);
+        if o.beat == Beat::Repaired {
+            rect(544.0, 403.0, 4.0, 27.0, 0x96d9eaff);
+            rect(523.0, 430.0, 30.0, 7.0, 0x75b6c7ff);
+        }
+        let (first, second) = match o.beat {
+            Beat::Home => ("HOME", "FIND THE WORKER BY THE LEFT HOUSE"),
+            Beat::Friction => ("MC: I COULD FIX THINGS FOR US", "WORKER: TODAY WE NEED HANDS IN THE FIELD"),
+            Beat::Request => ("WORKER: THE WATER PUMP HAS FAILED", "TALK AT THE HEARTH ABOUT A REPLACEMENT"),
+            Beat::Ready => ("MC: I WANTED TO STAY AND STUDY", "I WILL GO FIND THE PART - HEAD TO THE GATE"),
+            Beat::Return => ("HOME AGAIN - PART RECOVERED", "RETURN TO THE PUMP BY THE HEARTH"),
+            Beat::Repaired => ("THE PUMP WORKS AGAIN", "WORKER: THAT SAVES US HOURS EACH DAY"),
+            Beat::Travel => unreachable!(),
+        };
+        rect(12.0, 10.0, 790.0, 62.0, 0x161719e0);
+        menu::text(22.0, 20.0, 2.0, first, 0xf4d7b5ff);
+        menu::text(22.0, 44.0, 1.7, second, 0xf4d7b5ff);
+    }
+    if o.can_interact() {
+        rect(235.0, 347.0, 490.0, 40.0, 0x161719ed);
+        let prompt = match o.beat {
+            Beat::Ready => "DEPART",
+            Beat::Return => "REPAIR PUMP",
+            Beat::Travel if !o.tool.acquired => "RECOVER TOOL",
+            Beat::Travel if o.tool.deployed => "RETRACT BRIDGE",
+            Beat::Travel => "DEPLOY BRIDGE",
+            _ => "TALK",
+        };
+        menu::text(252.0, 360.0, 1.7, &format!("{prompt} - E / X / CLICK"), 0xf4d7b5ff);
     }
 }
 fn report(event: Event) {
@@ -213,6 +258,7 @@ fn main() {
     };
     let communal = args.iter().any(|s| s == "--communal" || s == "--qa-refuge");
     let technology = args.iter().any(|s| s == "--technology" || s == "--qa-tool");
+    let opening_mode = args.iter().any(|s| s == "--opening" || s == "--qa-opening");
     let qa = args.iter().any(|s| s == "--qa-route");
     let Some(display) = Display::open() else {
         std::process::exit(1);
@@ -220,6 +266,27 @@ fn main() {
     let mut room = Room::default();
     let mut refuge = Refuge::default();
     let mut tool = ToolStudy::default();
+    let mut opening = Opening::default();
+    if args.iter().any(|s| s == "--qa-opening") {
+        draw_opening(&opening, 0.0);
+        assert!(display.capture("artifacts/opening-Home.bmp"));
+        for tick in 0..2400 {
+            let previous = opening.beat;
+            let input = opening.replay_input();
+            assert_ne!(opening.step(input), Event::Reset);
+            if opening.beat != previous {
+                draw_opening(&opening, tick as f32 * DT);
+                assert!(display.capture(&format!("artifacts/opening-{:?}.bmp", opening.beat)));
+                println!("opening-beat: {:?}", opening.beat);
+            }
+            if opening.beat == Beat::Repaired {
+                assert!(opening.tool.acquired && opening.tool.deployed);
+                println!("native-opening-complete");
+                return;
+            }
+        }
+        panic!("opening replay incomplete");
+    }
     if args.iter().any(|s| s == "--qa-tool") {
         let (_, before_ticks, before_jumps) = tool_route(false);
         let (after, after_ticks, after_jumps) = tool_route(true);
@@ -340,6 +407,7 @@ fn main() {
                 room = Room::default();
                 refuge = Refuge::default();
                 tool = ToolStudy::default();
+                opening = Opening::default();
                 sim_time = 0.0;
             }
             menu::Action::Levels(levels) => {
@@ -351,6 +419,8 @@ fn main() {
         }
         audio.scene(if menu.title_music() {
             audio::Music::Title
+        } else if opening_mode {
+            if opening.beat == Beat::Travel { audio::Music::Brooding } else { audio::Music::Refuge }
         } else if communal {
             if refuge.outside {
                 audio::Music::Ambient
@@ -385,6 +455,18 @@ fn main() {
                     );
                 }
             }
+            if opening_mode {
+                let mut activate = keys & 4096 != 0;
+                if keys & 2048 != 0 {
+                    let (mut x, mut y) = (0.0, 0.0);
+                    unsafe { pl_click(&mut x, &mut y) };
+                    activate |= (235.0..725.0).contains(&x) && (347.0..387.0).contains(&y);
+                }
+                if activate && opening.can_interact() {
+                    opening.interact();
+                    println!("opening-interaction: {:?} acquired={} deployed={}", opening.beat, opening.tool.acquired, opening.tool.deployed);
+                }
+            }
             if technology && keys & 4096 != 0 {
                 tool.interact();
             }
@@ -394,7 +476,9 @@ fn main() {
             accumulator += elapsed;
             while accumulator >= DT {
                 let input = Input { axis, jump, reset };
-                let event = if communal {
+                let event = if opening_mode {
+                    opening.step(input)
+                } else if communal {
                     refuge.step(input)
                 } else if technology {
                     tool.step(input)
@@ -403,7 +487,9 @@ fn main() {
                 };
                 report(event);
                 audio.event(event);
-                let p = if communal {
+                let p = if opening_mode {
+                    opening.player()
+                } else if communal {
                     refuge.player
                 } else if technology {
                     tool.room.player
@@ -421,14 +507,16 @@ fn main() {
                 }
             }
         }
-        if communal {
+        if opening_mode {
+            draw_opening(&opening, sim_time);
+        } else if communal {
             draw_refuge(&refuge, sim_time);
         } else if technology {
             draw_tool(&tool, sim_time);
         } else {
             draw(&room, sim_time, study);
         }
-        if (!communal && !technology) || menu.screen != menu::Screen::Playing {
+        if (!communal && !technology && !opening_mode) || menu.screen != menu::Screen::Playing {
             menu::draw(&menu, audio.levels());
         }
         if menu.screen != previous && std::env::var_os("PL_MENU_QA").is_some() {
