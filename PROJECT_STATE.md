@@ -144,3 +144,6 @@ CI 48872330604 passed both jobs, including native community time samples, dialog
 
 ## P15 — bounded extended exterior route implemented
 P14 strict CI 48873198434 passed. Added opt-in --extended-opening (original --opening retained): violet bridge segment leads through far doorway into cobalt high terraces with two ascending jumps and a descending jump, ambient score, cyan part at far door and existing home repair. Shared collision implementation, unchanged baseline geometry/physics; local vista fall resets vista only and preserves prior tool state. Added deterministic stepped route and full extended repair/recovery tests, native entry/crest/repair captures through actual launcher with CI Nix substitution. New CI pending, live extended-route inputs and subjective pacing unverified. Next verify and inspect, restore strict formatting. No new canon or owner action.
+
+## P15 workflow correction
+Run 48881552272 failed before scheduling jobs: JavaScript replacement string interpreted the regex end anchor followed by a quote as a replacement token, corrupting YAML. Reconstructed workflow from last passing revision using literal replacement callback; retained previous regression steps and added intended vista test. No gameplay change. New CI pending; feasibility not yet verified.
