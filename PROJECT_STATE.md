@@ -90,3 +90,6 @@ Render 48809376806 and CI 48809376890 passed; six actual metrics archived in doc
 
 ## P09 — initial safe communal study
 Added optional --communal native mode, continuous safe floor, two optional contextual greetings, explicit doorway to safe exterior threshold and return, proximity-gated E/Enter/controller X/click, refuge/ambient music selection. Original traversal unchanged. Headless roundtrip and native actual captures queued in CI; formatting emitted for exact restoration. No final dialogue, device or geography. Next verify CI, real input and captures; refine before P10. No owner action.
+
+## P09 initial CI passed / input verification
+CI 48813518279 headless and native passed, including safe refuge roundtrip and real native captures (artifact 16536294021). Added actual keyboard/mouse smoke with interaction state logging, virtual SDL controller X mapping check and capture log export for inspection. New CI pending, subjective quality unverified. Next inspect and restore strict formatting, correct any input smoke failures. No owner action.

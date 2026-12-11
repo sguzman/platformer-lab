@@ -292,7 +292,10 @@ fn main() {
                     unsafe { pl_click(&mut x, &mut y) };
                     activate |= (235.0..725.0).contains(&x) && (347.0..400.0).contains(&y);
                 }
-                if activate { refuge.interact(); }
+                if activate && refuge.nearby().is_some() {
+                    refuge.interact();
+                    println!("refuge-interaction: outside={} message={:?}", refuge.outside, refuge.message);
+                }
             }
             jump |= keys & 4 != 0;
             reset |= keys & 8 != 0;

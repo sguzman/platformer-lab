@@ -24,6 +24,9 @@ int main(void) {
     assert(SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_START, 1) == 0);
     SDL_JoystickUpdate();
     assert(pl_poll() & 32);
+    assert(SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_X, 1) == 0);
+    SDL_JoystickUpdate();
+    assert(pl_poll() & 4096);
     SDL_JoystickClose(joy);
     assert(SDL_JoystickDetachVirtual(index) == 0);
     assert((pl_poll() & 3) == 0);

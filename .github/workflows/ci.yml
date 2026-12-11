@@ -149,7 +149,48 @@ jobs:
           grep -qx native-refuge-roundtrip-passed artifacts/refuge.log
           for name in refuge-talk refuge-outside refuge-return; do
             convert "artifacts/$name.bmp" -resize 960x540 -quality 85 "artifacts/$name.jpg"
+            base64 -w 2048 "artifacts/$name.jpg" | sed "s/^/ARCHIVE:$name:/"
           done
+      - name: Real refuge keyboard and mouse interaction
+        run: |
+          xvfb-run -a bash -euc '
+            PL_SETTINGS_PATH=artifacts/refuge-settings SDL_AUDIODRIVER=dummy target/debug/platformer-lab --communal > artifacts/refuge-input.log 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            window=$(xdotool search --sync --onlyvisible --pid "$pid" | head -n1)
+            xdotool windowfocus --sync "$window"
+            sleep 0.4
+            xdotool key Return
+            sleep 0.3
+            xdotool keydown d
+            sleep 0.7
+            xdotool keyup d
+            sleep 0.2
+            xdotool key e
+            sleep 0.2
+            xdotool mousemove --window "$window" 480 370 click 1
+            sleep 0.2
+            xdotool keydown d
+            sleep 4
+            xdotool keyup d
+            xdotool key e
+            sleep 0.3
+            xdotool keydown a
+            sleep 0.6
+            xdotool keyup a
+            xdotool mousemove --window "$window" 480 370 click 1
+            sleep 0.3
+            xdotool key Escape
+            sleep 0.2
+            xdotool key Up Return
+            sleep 0.2
+            xdotool key Escape
+            wait "$pid"
+            grep -qx "refuge-interaction: outside=false message=Some(Welcome)" artifacts/refuge-input.log
+            grep -qx "refuge-interaction: outside=false message=None" artifacts/refuge-input.log
+            grep -qx "refuge-interaction: outside=true message=None" artifacts/refuge-input.log
+            test "$(grep -c "^refuge-interaction: outside=false message=None$" artifacts/refuge-input.log)" = 2
+          '
       - name: Native scenic studies and resolution matrix
         run: |
           for entry in cobalt:1920x1080 violet:2560x1440 cobalt:3840x2160 refuge:1920x1080 violet:3440x1440 violet:640x360; do
