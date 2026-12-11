@@ -13,14 +13,32 @@ pub fn background(
         let r = (16.0 + 87.0 * t) as u32;
         let g = (27.0 + 94.0 * t) as u32;
         let b = (43.0 + 99.0 * t) as u32;
-        rect(0.0, i as f32 * 2.0, 960.0, 2.0, (r << 24) | (g << 16) | (b << 8) | 255);
+        rect(
+            0.0,
+            i as f32 * 2.0,
+            960.0,
+            2.0,
+            (r << 24) | (g << 16) | (b << 8) | 255,
+        );
     }
 
     // Distant uneven mass profile, with an atmospheric opening off center.
-    let ridge = [(-90.0, 295.0), (35.0, 240.0), (115.0, 261.0), (215.0, 165.0),
-        (291.0, 202.0), (378.0, 132.0), (450.0, 215.0), (528.0, 278.0),
-        (600.0, 258.0), (682.0, 162.0), (740.0, 196.0), (850.0, 120.0),
-        (935.0, 200.0), (1050.0, 180.0)];
+    let ridge = [
+        (-90.0, 295.0),
+        (35.0, 240.0),
+        (115.0, 261.0),
+        (215.0, 165.0),
+        (291.0, 202.0),
+        (378.0, 132.0),
+        (450.0, 215.0),
+        (528.0, 278.0),
+        (600.0, 258.0),
+        (682.0, 162.0),
+        (740.0, 196.0),
+        (850.0, 120.0),
+        (935.0, 200.0),
+        (1050.0, 180.0),
+    ];
     for pair in ridge.windows(2) {
         let a = (pair[0].0 - far, pair[0].1);
         let b = (pair[1].0 - far, pair[1].1);
@@ -40,16 +58,30 @@ pub fn background(
         let b = a + width;
         let shoulder = a + width * 0.68;
         rect(a, top, width, bottom - top - 46.0, 0x203547ff);
-        tri((a, bottom - 46.0), (b, bottom - 46.0), (shoulder, bottom), 0x203547ff);
+        tri(
+            (a, bottom - 46.0),
+            (b, bottom - 46.0),
+            (shoulder, bottom),
+            0x203547ff,
+        );
         rect(shoulder, top, b - shoulder, bottom - top - 46.0, 0x172938ff);
-        tri((shoulder, bottom - 46.0), (b, bottom - 46.0), (shoulder, bottom), 0x172938ff);
+        tri(
+            (shoulder, bottom - 46.0),
+            (b, bottom - 46.0),
+            (shoulder, bottom),
+            0x172938ff,
+        );
         rect(shoulder, top, 1.0, bottom - top - 46.0, 0x6b8b9e45);
     }
     // Uneven soft light aperture: nested translucent bands, no literal light source.
     for i in 0..24 {
         let spread = i as f32 * 3.0;
-        tri((570.0 - far - spread, 0.0), (584.0 - far + spread, 0.0),
-            (480.0 - far - spread * 2.0, 440.0), 0xadc4d102);
+        tri(
+            (570.0 - far - spread, 0.0),
+            (584.0 - far + spread, 0.0),
+            (480.0 - far - spread * 2.0, 440.0),
+            0xadc4d102,
+        );
     }
     for i in 0..100 {
         let y = 240.0 + i as f32 * 2.0;
@@ -65,7 +97,14 @@ pub fn background(
     rect(807.0 - mid, 120.0, 2.0, 95.0, 0x9abac840);
 }
 
-pub fn player(mut rect: impl FnMut(f32, f32, f32, f32, u32), x: f32, y: f32, vx: f32, grounded: bool, time: f32) {
+pub fn player(
+    mut rect: impl FnMut(f32, f32, f32, f32, u32),
+    x: f32,
+    y: f32,
+    vx: f32,
+    grounded: bool,
+    time: f32,
+) {
     let stride = if grounded && vx.abs() > 10.0 {
         (time * 20.0).sin() * 3.0
     } else {

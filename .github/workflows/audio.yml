@@ -1,0 +1,23 @@
+name: Audio auditions
+on:
+  push:
+    paths: ['research/audio/**', '.github/workflows/audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          rustc --edition=2024 -O research/audio/render.rs -o /tmp/pl-audio
+          /tmp/pl-audio artifacts/audio | tee render-report.txt
+          sha256sum artifacts/audio/*.wav >> render-report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-audio-studies
+          path: |
+            artifacts/audio/
+            render-report.txt

@@ -1,8 +1,14 @@
 //! Native test room. The C bridge only handles SDL window, input and primitives.
 mod scene;
 
-use platformer_lab::{DT, room::{EXIT, Event, Input, Room, SOLIDS, test_route}};
-use std::{ffi::{CString, c_char}, time::{Duration, Instant}};
+use platformer_lab::{
+    DT,
+    room::{EXIT, Event, Input, Room, SOLIDS, test_route},
+};
+use std::{
+    ffi::{CString, c_char},
+    time::{Duration, Instant},
+};
 
 unsafe extern "C" {
     fn pl_open() -> i32;
@@ -44,16 +50,24 @@ fn rect(x: f32, y: f32, w: f32, h: f32, color: u32) {
 }
 fn draw(room: &Room, time: f32) {
     unsafe { pl_clear(0x13212eff) }
-    scene::background(rect, |a, b, c, color| unsafe {
-        pl_triangle(a.0, a.1, b.0, b.1, c.0, c.1, color)
-    }, room.player.x);
+    scene::background(
+        rect,
+        |a, b, c, color| unsafe { pl_triangle(a.0, a.1, b.0, b.1, c.0, c.1, color) },
+        room.player.x,
+    );
     for r in SOLIDS {
         rect(r.x, r.y, r.w, r.h, 0x080f18ff);
         rect(r.x, r.y, r.w, 2.0, 0x68859aff);
         rect(r.x, r.y + 2.0, r.w, 7.0, 0x22394bff);
     }
     rect(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 0x172938ff);
-    rect(EXIT.x + 3.0, EXIT.y + 4.0, EXIT.w - 6.0, EXIT.h - 4.0, 0x78d6e51c);
+    rect(
+        EXIT.x + 3.0,
+        EXIT.y + 4.0,
+        EXIT.w - 6.0,
+        EXIT.h - 4.0,
+        0x78d6e51c,
+    );
     rect(EXIT.x + 2.0, EXIT.y + 2.0, 2.0, EXIT.h - 2.0, 0x78d6e5b0);
     rect(EXIT.x + 2.0, EXIT.y + 2.0, EXIT.w - 4.0, 2.0, 0x78d6e5ff);
     let p = room.player;
@@ -119,7 +133,9 @@ fn main() {
             if event == Event::ReachedExit {
                 display.title("Platformer Lab | Exit reached | R: reset | Esc: close");
             } else if event == Event::Reset {
-                display.title("Platformer Lab | A/D or arrows: move | Space: jump | R: reset | Esc: close");
+                display.title(
+                    "Platformer Lab | A/D or arrows: move | Space: jump | R: reset | Esc: close",
+                );
             }
             jump = false;
             reset = false;

@@ -36,7 +36,10 @@ fn main() {
         .output()
         .expect("SDL2 pkg-config");
     assert!(libs.status.success(), "SDL2 library required");
-    for flag in String::from_utf8(libs.stdout).expect("UTF-8 flags").split_whitespace() {
+    for flag in String::from_utf8(libs.stdout)
+        .expect("UTF-8 flags")
+        .split_whitespace()
+    {
         if let Some(dir) = flag.strip_prefix("-L") {
             println!("cargo:rustc-link-search=native={dir}");
         } else if let Some(lib) = flag.strip_prefix("-l") {

@@ -11,3 +11,5 @@ No reference screenshot, third-party character, environment, music, sound effect
 License text copied without alteration from sguzman/compute-economy LICENSE blob fffd7318fe7c08b79db141b14917153a13eef634. No other files or code copied from that game.
 
 | src/scene.rs | Original procedural geometric composition and neutral silhouette | PCL | Non-canonical runtime study; no imported art |
+
+- `research/audio/render.rs`: original procedural pitched audio candidate composition, PCL; no external samples. Generated WAVs remain unapproved audition assets.

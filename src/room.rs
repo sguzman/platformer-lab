@@ -187,21 +187,39 @@ mod tests {
     #[test]
     fn walking_off_resets_and_manual_reset_clears_completion() {
         let mut room = Room::default();
-        assert!((0..500).any(|_| room.step(Input { axis: 1.0, ..Input::default() }) == Event::Reset));
+        assert!((0..500).any(|_| room.step(Input {
+            axis: 1.0,
+            ..Input::default()
+        }) == Event::Reset));
         assert_eq!(room, Room::default());
         room.complete = true;
-        assert_eq!(room.step(Input { reset: true, ..Input::default() }), Event::Reset);
+        assert_eq!(
+            room.step(Input {
+                reset: true,
+                ..Input::default()
+            }),
+            Event::Reset
+        );
         assert_eq!(room, Room::default());
     }
 
     #[test]
     fn side_wall_does_not_teleport_player_up() {
         let mut room = Room {
-            player: Player { x: 310.0, y: 450.0, vx: SPEED, vy: 0.0, grounded: false },
+            player: Player {
+                x: 310.0,
+                y: 450.0,
+                vx: SPEED,
+                vy: 0.0,
+                grounded: false,
+            },
             complete: false,
         };
         for _ in 0..5 {
-            room.step(Input { axis: 1.0, ..Input::default() });
+            room.step(Input {
+                axis: 1.0,
+                ..Input::default()
+            });
         }
         assert_eq!(room.player.x, 312.0);
         assert!(room.player.y > 450.0);
@@ -212,7 +230,10 @@ mod tests {
     fn room_boundary_stops_horizontal_motion() {
         let mut room = Room::default();
         for _ in 0..120 {
-            room.step(Input { axis: -1.0, ..Input::default() });
+            room.step(Input {
+                axis: -1.0,
+                ..Input::default()
+            });
         }
         assert_eq!(room.player.x, HALF_WIDTH);
         assert_eq!(room.player.vx, 0.0);
