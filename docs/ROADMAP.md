@@ -8,7 +8,7 @@ Development is deliberately bounded. Each gate is a deliverable, not a reason to
 | P01 | Movement room | Lightweight native renderer chosen with evidence; fixed-step movement, jump, landing, simple solid platforms, reset/exit; deterministic regression tests; one native room | Verified (48682399880) |
 | P02 | Visual room | Original composition, layered depth, restrained light, readable player/collision edges, actual captures and camera behavior | Technical gate passed (48696845543); owner review pending |
 | P03 | Audio room | Small licensed/original music and effects shortlist, playable candidates, independent audio levels, transitions and listening evidence | Technical mixer verified (48699591493); listening pending |
-| P04 | Polished first slice | Real title/pause/settings, clear controls, keyboard/controller target, native Linux QA, one consolidated owner playtest | Technical gate passed (48703336290); owner QA required |
+| P04 | Polished first slice | Real title/pause/settings, clear controls, keyboard/controller target, native Linux QA, one consolidated owner playtest | Owner desktop launch and traversal verified; background audio defect under repair |
 
 P01–P03 may share the same room. P02/P03 can iterate without new mechanics. P04 is the first stop gate: only after owner feedback decide whether to add a second room or stop. No release plan or commercial name is implied.
 

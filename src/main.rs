@@ -188,7 +188,6 @@ fn main() {
                 }
             }
         }
-        audio.pump();
         draw(&room, sim_time);
         menu::draw(&menu, audio.levels());
         if menu.screen != previous && std::env::var_os("PL_MENU_QA").is_some() {

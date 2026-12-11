@@ -136,9 +136,9 @@ int pl_audio_open(void) {
     spec.samples = 512;
     audio_device = SDL_OpenAudioDevice(NULL, 0, &spec, NULL, 0);
     if (!audio_device) return 0;
-    SDL_PauseAudioDevice(audio_device, 0);
     return 1;
 }
+void pl_audio_start(void) { SDL_PauseAudioDevice(audio_device, 0); }
 uint32_t pl_audio_queued(void) { return SDL_GetQueuedAudioSize(audio_device); }
 int pl_audio_queue(const int16_t *samples, uint32_t count) {
     return SDL_QueueAudio(audio_device, samples, count * sizeof(int16_t)) == 0;

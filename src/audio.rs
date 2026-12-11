@@ -1,12 +1,23 @@
 //! Small queue-fed SDL mixer. Rust owns all sample mixing and event envelopes.
 use platformer_lab::room::Event;
-use std::{f32::consts::TAU, fs, path::Path};
+use std::{
+    f32::consts::TAU,
+    fs,
+    path::Path,
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+    },
+    thread::{self, JoinHandle},
+    time::Duration,
+};
 
 const RATE: usize = 24_000;
 const BLOCK: usize = 512;
 
 unsafe extern "C" {
     fn pl_audio_open() -> i32;
+    fn pl_audio_start();
     fn pl_audio_queued() -> u32;
     fn pl_audio_queue(samples: *const i16, count: u32) -> i32;
     fn pl_audio_close();
@@ -140,9 +151,46 @@ impl Mixer {
     }
 }
 
+// SDL queue operations live exclusively on this worker until it is joined.
+// The video thread can block indefinitely in a compositor without starving audio.
+const TARGET_BYTES: u32 = (BLOCK * 4 * 4) as u32;
+
+#[derive(Default)]
+struct Playback {
+    stop: AtomicBool,
+    blocks: AtomicUsize,
+    empty_queue: AtomicUsize,
+    failed: AtomicBool,
+}
+
+fn feed(mixer: &Mutex<Mixer>, playback: &Playback) {
+    let mut samples = [0i16; BLOCK * 2];
+    let mut started = false;
+    while !playback.stop.load(Ordering::Relaxed) {
+        if started && unsafe { pl_audio_queued() } == 0 {
+            playback.empty_queue.fetch_add(1, Ordering::Relaxed);
+        }
+        while unsafe { pl_audio_queued() } < TARGET_BYTES {
+            mixer.lock().expect("audio mixer").fill(&mut samples);
+            if unsafe { pl_audio_queue(samples.as_ptr(), samples.len() as u32) } == 0 {
+                playback.failed.store(true, Ordering::Relaxed);
+                eprintln!("audio: queue failed; disabling playback");
+                return;
+            }
+            playback.blocks.fetch_add(1, Ordering::Relaxed);
+        }
+        if !started {
+            unsafe { pl_audio_start() };
+            started = true;
+        }
+        thread::sleep(Duration::from_millis(4));
+    }
+}
+
 pub struct Audio {
-    mixer: Mixer,
-    open: bool,
+    mixer: Arc<Mutex<Mixer>>,
+    playback: Arc<Playback>,
+    worker: Option<JoinHandle<()>>,
     step_ticks: u16,
 }
 
@@ -163,9 +211,32 @@ impl Audio {
             "audio-device: {}",
             if open { "ready" } else { "unavailable" }
         );
+        let mut initial = Mixer::new(tracks);
+        initial.scene = 0;
+        initial.blend = 0.0;
+        let mixer = Arc::new(Mutex::new(initial));
+        let playback = Arc::new(Playback::default());
+        let worker = if open {
+            let shared = Arc::clone(&mixer);
+            let state = Arc::clone(&playback);
+            match thread::Builder::new()
+                .name("platformer-audio".into())
+                .spawn(move || feed(&shared, &state))
+            {
+                Ok(worker) => Some(worker),
+                Err(error) => {
+                    eprintln!("audio: worker unavailable: {error}");
+                    unsafe { pl_audio_close() };
+                    None
+                }
+            }
+        } else {
+            None
+        };
         Self {
-            mixer: Mixer::new(tracks),
-            open,
+            mixer,
+            playback,
+            worker,
             step_ticks: 0,
         }
     }
@@ -183,15 +254,16 @@ impl Audio {
     }
 
     pub fn cue(&mut self, cue: Cue) {
-        self.mixer.cue = Some((cue, 0));
+        self.mixer.lock().expect("audio mixer").cue = Some((cue, 0));
     }
 
     pub fn movement(&mut self, moving: bool) {
         if moving {
             self.step_ticks += 1;
             if self.step_ticks >= 38 {
-                if self.mixer.cue.is_none() {
-                    self.cue(Cue::Step);
+                let mut mixer = self.mixer.lock().expect("audio mixer");
+                if mixer.cue.is_none() {
+                    mixer.cue = Some((Cue::Step, 0));
                 }
                 self.step_ticks = 0;
             }
@@ -201,37 +273,24 @@ impl Audio {
     }
 
     pub fn levels(&self) -> [u8; 3] {
-        self.mixer.levels
+        self.mixer.lock().expect("audio mixer").levels
     }
 
     pub fn set_levels(&mut self, levels: [u8; 3]) {
-        self.mixer.levels = levels.map(|v| v.min(100));
+        self.mixer.lock().expect("audio mixer").levels = levels.map(|v| v.min(100));
     }
 
     pub fn scene(&mut self, title: bool) {
-        self.mixer.scene = usize::from(!title);
+        self.mixer.lock().expect("audio mixer").scene = usize::from(!title);
     }
 
-    pub fn pump(&mut self) {
-        if !self.open {
-            return;
-        }
-        let mut samples = [0i16; BLOCK * 2];
-        // At most about 64ms queued; no unbounded producer or blocking audio thread.
-        while unsafe { pl_audio_queued() } < (BLOCK * 2 * 2 * 2) as u32 {
-            self.mixer.fill(&mut samples);
-            if unsafe { pl_audio_queue(samples.as_ptr(), samples.len() as u32) } == 0 {
-                self.open = false;
-                unsafe { pl_audio_close() };
-                break;
-            }
-        }
-    }
 }
 
 impl Drop for Audio {
     fn drop(&mut self) {
-        if self.open {
+        self.playback.stop.store(true, Ordering::Relaxed);
+        if let Some(worker) = self.worker.take() {
+            let _ = worker.join();
             unsafe { pl_audio_close() };
         }
     }
@@ -268,13 +327,22 @@ pub fn qa() {
         assert!(cue_sample(cue, RATE).is_none());
     }
     let mut audio = Audio::new();
-    assert!(audio.open);
-    assert!(audio.mixer.tracks.iter().all(|v| !v.is_empty()));
+    assert!(audio.worker.is_some());
+    assert!(
+        audio.mixer.lock().expect("audio mixer").tracks.iter().all(|v| !v.is_empty())
+    );
     audio.scene(true);
     audio.cue(Cue::Menu);
     audio.set_levels([60, 25, 70]);
     assert_eq!(audio.levels(), [60, 25, 70]);
-    audio.pump();
-    assert!(unsafe { pl_audio_queued() } > 0);
+    // Simulate a blocked render thread: nothing calls into the mixer for 750ms.
+    thread::sleep(Duration::from_millis(150));
+    let before = audio.playback.blocks.load(Ordering::Relaxed);
+    thread::sleep(Duration::from_millis(750));
+    let after = audio.playback.blocks.load(Ordering::Relaxed);
+    assert!(after > before + 15, "audio worker stopped feeding while main slept");
+    assert!(!audio.playback.failed.load(Ordering::Relaxed));
+    assert_eq!(audio.playback.empty_queue.load(Ordering::Relaxed), 0);
+    println!("audio-background-qa-passed: {before} -> {after} blocks");
     println!("native-audio-qa-passed");
 }

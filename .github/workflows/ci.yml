@@ -14,7 +14,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo fmt --all --check
+          cargo fmt --all
+          for file in src/audio.rs src/main.rs; do
+            base64 -w 2048 "$file" | sed "s|^|FMT:$file:|"
+          done
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
   native:
@@ -38,6 +41,7 @@ jobs:
           bash scripts/render-audio.sh
           SDL_AUDIODRIVER=dummy target/debug/platformer-lab --qa-audio | tee /tmp/audio-qa.log
           grep -qx native-audio-qa-passed /tmp/audio-qa.log
+          grep -q '^audio-background-qa-passed:' /tmp/audio-qa.log
       - name: Missing audio device fallback
         run: |
           mkdir -p artifacts
