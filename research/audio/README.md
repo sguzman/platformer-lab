@@ -1,2 +1,4 @@
 # Original non-canonical audio studies
 Standalone Rust renderer, no imported assets or external dependencies. Title 96s and traversal 128s: periodic low pitched harmonic layers, evolving stereo pan and sparse damped melodic fragments. No noise. Technical bounds and loop seam checked by renderer; execution and subjective listening pending. Audition candidates, not accepted music or canonical environmental sound. Render with `rustc --edition=2024 -O research/audio/render.rs -o /tmp/pl-audio && /tmp/pl-audio artifacts/audio`.
+
+Audio audition workflow 48697870207 passed. [Rendered WAV archive](https://github.com/sguzman/platformer-lab/actions/runs/48697870207/artifacts/16480039438). Launcher renders/caches local WAVs using scripts/render-audio.sh. All output remains provisional. No physical listening performed.

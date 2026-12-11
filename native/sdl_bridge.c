@@ -77,3 +77,26 @@ void pl_close(void) {
     SDL_DestroyWindow(window);
     SDL_Quit();
 }
+
+static SDL_AudioDeviceID audio_device;
+int pl_audio_open(void) {
+    if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) return 0;
+    SDL_AudioSpec spec;
+    SDL_zero(spec);
+    spec.freq = 24000;
+    spec.format = AUDIO_S16SYS;
+    spec.channels = 2;
+    spec.samples = 512;
+    audio_device = SDL_OpenAudioDevice(NULL, 0, &spec, NULL, 0);
+    if (!audio_device) return 0;
+    SDL_PauseAudioDevice(audio_device, 0);
+    return 1;
+}
+uint32_t pl_audio_queued(void) { return SDL_GetQueuedAudioSize(audio_device); }
+int pl_audio_queue(const int16_t *samples, uint32_t count) {
+    return SDL_QueueAudio(audio_device, samples, count * sizeof(int16_t)) == 0;
+}
+void pl_audio_close(void) {
+    if (audio_device) SDL_CloseAudioDevice(audio_device);
+    audio_device = 0;
+}

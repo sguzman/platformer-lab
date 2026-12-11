@@ -1,4 +1,5 @@
 //! Native test room. The C bridge only handles SDL window, input and primitives.
+mod audio;
 mod scene;
 
 use platformer_lab::{
@@ -83,6 +84,10 @@ fn report(event: Event) {
 }
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|s| s == "--qa-audio") {
+        audio::qa();
+        return;
+    }
     let qa = args.iter().any(|s| s == "--qa-route");
     let Some(display) = Display::open() else {
         std::process::exit(1);
@@ -111,6 +116,7 @@ fn main() {
         panic!("test route did not reach exit");
     }
     display.title("Platformer Lab | A/D or arrows: move | Space: jump | R: reset | Esc: close");
+    let mut audio = audio::Audio::new();
     let start = Instant::now();
     let mut last = start;
     let mut accumulator = 0.0_f32;
@@ -130,6 +136,8 @@ fn main() {
         while accumulator >= DT {
             let event = room.step(Input { axis, jump, reset });
             report(event);
+            audio.event(event);
+            audio.movement(room.player.grounded && room.player.vx.abs() > 20.0 && !room.complete);
             if event == Event::ReachedExit {
                 display.title("Platformer Lab | Exit reached | R: reset | Esc: close");
             } else if event == Event::Reset {
@@ -141,6 +149,7 @@ fn main() {
             reset = false;
             accumulator -= DT;
         }
+        audio.pump();
         draw(&room, start.elapsed().as_secs_f32());
         unsafe { pl_present() }
         // Software renderer fallback should not spin at maximum CPU.

@@ -1,6 +1,6 @@
 # Audio identity — Droning atmospheric pressure
 
-**Status:** design baseline established; no tracks or sounds selected, composed, licensed or auditioned for this game.
+**Status:** design baseline established; two original candidate tracks rendered and technical checks passed; runtime mixer implemented, CI and actual listening pending. No accepted soundtrack.
 
 The sound should make the immense landscape feel as though it is looming and humming around the player: sustained, pitched drones, slow harmonic movement, low-register pressure and occasional distant melodic fragments. Oppressive, haunting and beautiful without harshness or constant fatigue. Lo-fi means softened timbre and restrained arrangement, not artificial static, vinyl crackle, arbitrary noise loops or repetitive beeps. No sound may establish a canonical location, event or cause; all initial sound studies are non-canonical and replaceable.
 
