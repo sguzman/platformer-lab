@@ -147,12 +147,22 @@ fn cobalt(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32, time: f32) {
         }
     }
     // Remote infrastructure, deliberately low contrast and above the route.
-    for (base, height, width) in [(365.0, 96.0, 24.0), (420.0, 130.0, 15.0), (590.0, 76.0, 32.0)] {
+    for (base, height, width) in [
+        (365.0, 96.0, 24.0),
+        (420.0, 130.0, 15.0),
+        (590.0, 76.0, 32.0),
+    ] {
         let px = base - far;
         rect(px, 320.0 - height, width, height, 0x274b814d);
         rect(px + width * 0.72, 320.0 - height, 2.0, height, 0x9cc9e036);
         for i in 0..4 {
-            rect(px + 3.0, 327.0 - height + i as f32 * 12.0, width - 6.0, 1.0, 0x9cc9e02a);
+            rect(
+                px + 3.0,
+                327.0 - height + i as f32 * 12.0,
+                width - 6.0,
+                1.0,
+                0x9cc9e02a,
+            );
         }
     }
     // A single vast diagonal spanning form, not a repeated column wall.
@@ -225,9 +235,22 @@ fn violet(rect: RectFn, tri: TriFn, grad: GradientFn, x: f32, time: f32) {
         0x85519aff,
     );
     // Faint ribs of a deeper structure behind the nearer terraces.
-    for (px, height) in [(310.0, 101.0), (348.0, 124.0), (390.0, 88.0), (607.0, 116.0), (647.0, 149.0)] {
+    for (px, height) in [
+        (310.0, 101.0),
+        (348.0, 124.0),
+        (390.0, 88.0),
+        (607.0, 116.0),
+        (647.0, 149.0),
+    ] {
         let px = px - far;
-        quad(tri, (px, 360.0), (px + 8.0, 360.0), (px + 23.0, 360.0 - height), (px + 17.0, 360.0 - height), 0x58377665);
+        quad(
+            tri,
+            (px, 360.0),
+            (px + 8.0, 360.0),
+            (px + 23.0, 360.0 - height),
+            (px + 17.0, 360.0 - height),
+            0x58377665,
+        );
         rect(px + 17.0, 360.0 - height, 10.0, 2.0, 0xc38bc64d);
     }
     // Layered terrace silhouettes create a different horizontal rhythm.
@@ -307,10 +330,22 @@ fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn, time: f32) {
     );
     grad(0.0, 210.0, 960.0, 225.0, 0xe7bc8a00, 0xe7bc8a65);
     // Distant foliage and rooftops sit behind the inhabited foreground.
-    for (x, h) in [(9.0, 75.0), (184.0, 93.0), (314.0, 68.0), (578.0, 90.0), (723.0, 74.0), (931.0, 111.0)] {
+    for (x, h) in [
+        (9.0, 75.0),
+        (184.0, 93.0),
+        (314.0, 68.0),
+        (578.0, 90.0),
+        (723.0, 74.0),
+        (931.0, 111.0),
+    ] {
         rect(x - 2.0, 440.0 - h, 4.0, h, 0x50423fff);
         for (dx, dy, w) in [(-14.0, 0.0, 28.0), (-21.0, 16.0, 42.0), (-16.0, 31.0, 32.0)] {
-            tri((x + dx, 440.0 - h + dy + 22.0), (x + dx + w * 0.48, 440.0 - h + dy - 12.0), (x + dx + w, 440.0 - h + dy + 22.0), 0x65564cff);
+            tri(
+                (x + dx, 440.0 - h + dy + 22.0),
+                (x + dx + w * 0.48, 440.0 - h + dy - 12.0),
+                (x + dx + w, 440.0 - h + dy + 22.0),
+                0x65564cff,
+            );
         }
     }
     // Original shelter forms on an intentionally non-canonical composition study.
@@ -369,7 +404,13 @@ fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn, time: f32) {
             rect(px + 3.0, y + 3.0, 1.0, h - 3.0, 0xc08a6350);
         }
         for i in 0..(w / 13.0) as usize {
-            rect(x + i as f32 * 13.0, 432.0 + (i % 2) as f32 * 2.0, 11.0, 5.0, 0x8d6a5d65);
+            rect(
+                x + i as f32 * 13.0,
+                432.0 + (i % 2) as f32 * 2.0,
+                11.0,
+                5.0,
+                0x8d6a5d65,
+            );
         }
         if roof == 0 {
             // Thin drifting chimney wisps, deterministic and bounded.
@@ -378,7 +419,14 @@ fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn, time: f32) {
                 let px = x + w * 0.65 + 4.0 + t * 22.0 + (time + i as f32).sin() * 2.0;
                 let py = y - 50.0 - t * 42.0;
                 let alpha = ((1.0 - t) * 28.0) as u32;
-                grad(px - 4.0 - t * 5.0, py, 8.0 + t * 10.0, 7.0, 0xd7b8b000, 0xd7b8b000 | alpha);
+                grad(
+                    px - 4.0 - t * 5.0,
+                    py,
+                    8.0 + t * 10.0,
+                    7.0,
+                    0xd7b8b000,
+                    0xd7b8b000 | alpha,
+                );
             }
         }
         for j in 0..windows {
@@ -415,7 +463,12 @@ fn refuge(rect: RectFn, tri: TriFn, grad: GradientFn, time: f32) {
         for j in 0..3 {
             let px = x + 4.0 + j as f32 * 5.0;
             let sway = (time * 1.8 + px).sin() * 1.5;
-            tri((px - 3.0, 428.0), (px + sway, 418.0 - j as f32), (px + 4.0, 428.0), 0x8b9160ff);
+            tri(
+                (px - 3.0, 428.0),
+                (px + sway, 418.0 - j as f32),
+                (px + 4.0, 428.0),
+                0x8b9160ff,
+            );
         }
     }
     grad(0.0, 428.0, 960.0, 112.0, 0x271b2200, 0x271b22ff);
