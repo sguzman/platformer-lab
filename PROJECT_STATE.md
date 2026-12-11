@@ -54,3 +54,6 @@ Owner supplied actual desktop screenshots and launch log: pinned Nix launcher su
 
 ## Background audio regression passed / focused owner retest
 CI 48774381772 passed both jobs, including dedicated worker progress during 750ms main-thread sleep, no observed empty queue, native movement/menu regressions and dummy/missing device checks. Restored strict formatting from exact CI output. Actual Hyprland workspace-switch audio remains unverified; request only focused retest, not repeat full playtest. No new game features or narrative decisions.
+
+## Owner focused retest — background audio resolved (2026-12-11)
+Owner confirmed clean audio on other workspaces, with no aggressive crunching or popping after the independent mixer correction. Desktop launch, traversal and menu flow previously verified. Reported defect closed. First-slice development stops here; no second room or narrative work authorized. Physical controller and final artistic acceptance remain unverified; no further mandatory QA for this reported defect.
