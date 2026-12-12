@@ -40,4 +40,8 @@ For any gate: code/docs committed, actual checks recorded, remaining uncertainty
 | P14 | Communal life and narrative presentation | Technical gate passed (48872330604); owner review batched |
 | P15 | Traversal enrichment | Technical gate passed (48882805594); owner review batched |
 | P16 | Technology refinement | Technical gate passed (48885144324); owner review batched |
-| P17 | Integrated review | Technical gate passed (48895634077); owner review required |
+| P17 | Integrated review | Technical gate passed (48895634077); owner feedback received; project parked |
+
+## Parking decision (2026-12-12)
+
+Project parked at owner request after P17 feedback. See [parked handoff](PARKED_HANDOFF.md). No active or authorized next campaign.

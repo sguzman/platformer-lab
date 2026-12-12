@@ -162,3 +162,6 @@ P16 strict CI 48886425792 passed. Added separate live extended keyboard/mouse sm
 
 ## P17 second production technical gate complete — owner review
 Final CI 48895634077 passed both jobs on 4f8a396, including strict formatting, native lint, actual launcher regression (Nix provisioning substituted), original and extended live keyboard/mouse opening, four total jumps in extended smoke, both exterior transitions, recovery/deployment and repair without reset, and prior audio/scene regressions. P12–P17 approved technical scope complete. Stop at owner review. Exact trigger-by-trigger desktop playtest in docs/SECOND_PLAYTEST.md. Subjective artwork, animation, sound and pacing, physical controller and host performance remain unverified. No new features, final canon or release authorized.
+
+## PARKED — P17 owner review received (2026-12-12)
+Owner completed playtest feedback: five good, two mixed, one poor. Prototype has sweet charm but is not the desired systems-driven game direction. Character sprites and possibly illustrated static backgrounds are candidates only if revived. Owner explicitly elected to park; no further development or QA requested. See docs/PARKED_HANDOFF.md for full feedback and resume boundary. Preserve existing build and evidence; do not start new campaigns without explicit authorization.
